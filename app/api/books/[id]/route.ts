@@ -1,0 +1,102 @@
+import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
+
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { slugify } from "@/lib/utils";
+import { deleteReplacedCover, deleteUploadedFile } from "@/lib/uploads";
+
+function isAdmin(email?: string | null) {
+  return email === process.env.ADMIN_EMAIL;
+}
+
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const book = await prisma.book.findUnique({ where: { id } });
+  if (!book) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return NextResponse.json(book);
+}
+
+export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const session = await auth();
+  if (!isAdmin(session?.user?.email)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const { id } = await params;
+  const data = await req.json();
+
+  const existing = await prisma.book.findUnique({
+    where: { id },
+    select: { coverImage: true },
+  });
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  try {
+    const book = await prisma.book.update({
+      where: { id },
+      data: {
+        ...data,
+        slug: data.title ? slugify(data.title) : undefined,
+        price: data.price ? parseFloat(data.price) : undefined,
+        digitalPrice: data.digitalPrice ? parseFloat(data.digitalPrice) : undefined,
+        stock: data.stock ? parseInt(data.stock) : undefined,
+        pages: data.pages ? parseInt(data.pages) : undefined,
+      },
+    });
+
+    // Only after the write lands: bin the cover this one replaced, so storage
+    // doesn't accumulate orphans. Ebook files are deliberately left alone —
+    // customers already hold those links.
+    if (data.coverImage !== undefined) {
+      await deleteReplacedCover(existing.coverImage, book.coverImage);
+    }
+
+    return NextResponse.json(book);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return NextResponse.json(
+        { error: "Another book already uses that title." },
+        { status: 409 },
+      );
+    }
+    console.error("Book update failed:", error);
+    return NextResponse.json({ error: "The book could not be saved" }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const session = await auth();
+  if (!isAdmin(session?.user?.email)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const { id } = await params;
+
+  const existing = await prisma.book.findUnique({
+    where: { id },
+    select: { coverImage: true },
+  });
+
+  try {
+    await prisma.book.delete({ where: { id } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
+      return NextResponse.json(
+        {
+          error:
+            "This title appears in an existing order, so it can't be deleted. Unpublish it instead.",
+        },
+        { status: 409 },
+      );
+    }
+    console.error("Book delete failed:", error);
+    return NextResponse.json({ error: "The book could not be deleted" }, { status: 500 });
+  }
+
+  // The cover is no use to anyone now. The ebook file stays: anyone who already
+  // bought or downloaded it holds that URL.
+  await deleteUploadedFile(existing?.coverImage);
+
+  return NextResponse.json({ success: true });
+}

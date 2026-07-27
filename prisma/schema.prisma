@@ -1,0 +1,178 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  phone         String?
+  /// bcrypt hash. Null for accounts that only ever sign in with Google.
+  password      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+  orders   Order[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model Book {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  author          String   @default("Andrew D. Umoren")
+  description     String   @db.Text
+  longDescription String?  @db.Text
+  price           Float    // Price in GBP (pence stored, displayed as pounds)
+  digitalPrice    Float?   // Digital version price in GBP (optional, can be same)
+  coverImage      String
+  category        String
+  tags            String[] @default([])
+  isNewRelease    Boolean  @default(false)
+  isFeatured      Boolean  @default(false)
+  hasDigital      Boolean  @default(true)
+  hasPhysical     Boolean  @default(true)
+  digitalFileUrl  String?  // URL of digital file (PDF etc.)
+  stock           Int      @default(100)
+  pages           Int?
+  isbn            String?
+  publishedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  orderItems OrderItem[]
+
+  @@map("books")
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  DELIVERED
+  CANCELLED
+}
+
+enum OrderFormat {
+  PHYSICAL
+  DIGITAL
+}
+
+model Order {
+  id               String      @id @default(cuid())
+  userId           String
+  status           OrderStatus @default(PENDING)
+  format           OrderFormat
+  totalAmount      Float       // in GBP
+  stripeSessionId  String?     @unique
+  stripePaymentId  String?
+  // Shipping address (for physical)
+  shippingName     String?
+  shippingEmail    String
+  shippingLine1    String?
+  shippingLine2    String?
+  shippingCity     String?
+  shippingCounty   String?
+  shippingPostcode String?
+  shippingCountry  String?
+  // Admin fields
+  adminComment     String?     @db.Text
+  trackingNumber   String?
+  // Digital
+  digitalSentAt    DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  user    User        @relation(fields: [userId], references: [id])
+  items   OrderItem[]
+  payment Payment?
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id       String  @id @default(cuid())
+  orderId  String
+  bookId   String
+  quantity Int     @default(1)
+  price    Float   // price at time of purchase in GBP
+  format   OrderFormat
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  book  Book  @relation(fields: [bookId], references: [id])
+
+  @@map("order_items")
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model Payment {
+  id               String        @id @default(cuid())
+  orderId          String        @unique
+  stripePaymentId  String?       @unique
+  stripeSessionId  String?
+  amount           Float         // in GBP
+  status           PaymentStatus @default(PENDING)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@map("payments")
+}

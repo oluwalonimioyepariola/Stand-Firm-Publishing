@@ -1,0 +1,83 @@
+import type { Book } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { PREVIEW_BOOKS, PREVIEW_ENABLED } from "@/lib/fixtures";
+
+/**
+ * Every read goes through here so a database hiccup degrades to an empty
+ * state instead of a 500 — and so design/preview mode can run without Neon.
+ */
+async function safe<T>(run: () => Promise<T>, fallback: T, previewValue?: T): Promise<T> {
+  try {
+    const result = await run();
+    const empty =
+      result == null || (Array.isArray(result) && result.length === 0);
+    if (empty && PREVIEW_ENABLED && previewValue !== undefined) return previewValue;
+    return result;
+  } catch {
+    if (PREVIEW_ENABLED && previewValue !== undefined) return previewValue;
+    return fallback;
+  }
+}
+
+export async function getFeaturedBooks(take = 8): Promise<Book[]> {
+  return safe(
+    () =>
+      prisma.book.findMany({
+        where: { isFeatured: true },
+        take,
+        orderBy: { publishedAt: "desc" },
+      }),
+    [],
+    PREVIEW_BOOKS.slice(0, take),
+  );
+}
+
+export async function getNewReleases(take = 4): Promise<Book[]> {
+  return safe(
+    () =>
+      prisma.book.findMany({
+        where: { isNewRelease: true },
+        take,
+        orderBy: { publishedAt: "desc" },
+      }),
+    [],
+    PREVIEW_BOOKS.filter((b) => b.isNewRelease).slice(0, take),
+  );
+}
+
+export async function getAllBooks(): Promise<Book[]> {
+  return safe(
+    () => prisma.book.findMany({ orderBy: { publishedAt: "desc" } }),
+    [],
+    PREVIEW_BOOKS,
+  );
+}
+
+export async function getBookBySlug(slug: string): Promise<Book | null> {
+  return safe(
+    () => prisma.book.findUnique({ where: { slug } }),
+    null,
+    PREVIEW_BOOKS.find((b) => b.slug === slug) ?? null,
+  );
+}
+
+export async function getRelatedBooks(book: Book, take = 4): Promise<Book[]> {
+  return safe(
+    () =>
+      prisma.book.findMany({
+        where: { id: { not: book.id }, category: book.category },
+        take,
+        orderBy: { publishedAt: "desc" },
+      }),
+    [],
+    PREVIEW_BOOKS.filter((b) => b.id !== book.id).slice(0, take),
+  );
+}
+
+export async function getBookSlugs(): Promise<{ slug: string; updatedAt: Date }[]> {
+  return safe(
+    () => prisma.book.findMany({ select: { slug: true, updatedAt: true } }),
+    [],
+    PREVIEW_BOOKS.map((b) => ({ slug: b.slug, updatedAt: b.updatedAt })),
+  );
+}

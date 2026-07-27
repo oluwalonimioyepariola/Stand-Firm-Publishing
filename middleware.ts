@@ -1,0 +1,45 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+
+import { auth } from "@/lib/auth";
+
+type AuthedRequest = NextRequest & {
+  auth: { user?: { email?: string | null; isAdmin?: boolean } } | null;
+};
+
+/**
+ * `isAdmin` is decided once in the JWT callback (lib/auth.ts) and travels in the
+ * token, so the middleware does not depend on ADMIN_EMAIL being readable in this
+ * runtime. The email comparison is kept as a belt-and-braces fallback.
+ */
+export default auth((req: AuthedRequest) => {
+  const { pathname } = req.nextUrl;
+  const user = req.auth?.user;
+
+  const signInTo = (target: string) =>
+    NextResponse.redirect(
+      new URL(`/auth/signin?callbackUrl=${encodeURIComponent(target)}`, req.url),
+    );
+
+  if (pathname.startsWith("/admin")) {
+    if (!user) return signInTo(pathname);
+
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const isAdmin = user.isAdmin === true || (!!adminEmail && user.email === adminEmail);
+    if (!isAdmin) return NextResponse.redirect(new URL("/", req.url));
+  }
+
+  if (
+    pathname.startsWith("/orders") ||
+    pathname.startsWith("/account") ||
+    pathname === "/checkout"
+  ) {
+    if (!user) return signInTo(pathname);
+  }
+
+  return NextResponse.next();
+});
+
+export const config = {
+  matcher: ["/admin/:path*", "/orders/:path*", "/account/:path*", "/checkout"],
+};

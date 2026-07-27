@@ -1,0 +1,19 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
+function isAdmin(email?: string | null) {
+  return email === process.env.ADMIN_EMAIL;
+}
+
+export async function GET() {
+  const session = await auth();
+  if (!isAdmin(session?.user?.email)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  const orders = await prisma.order.findMany({
+    include: { user: true, items: { include: { book: true } }, payment: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+  return NextResponse.json(orders);
+}
