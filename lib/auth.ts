@@ -1,8 +1,8 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import Google from "next-auth/providers/google";
 
+import { authConfig } from "./auth.config";
 import { prisma } from "./prisma";
 import { credentialsSchema, verifyPassword } from "./password";
 
@@ -10,21 +10,16 @@ class InvalidLogin extends CredentialsSignin {
   code = "credentials";
 }
 
+/**
+ * The full, Node-only Auth.js instance: adapter, password sign-in and the
+ * database-backed token refresh. Route handlers and server components import
+ * this. Middleware must not — see `lib/auth.config.ts`.
+ */
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...authConfig,
   adapter: PrismaAdapter(prisma),
-  /**
-   * JWT sessions: Auth.js cannot issue database sessions for the Credentials
-   * provider, and the site needs email + password alongside Google. The adapter
-   * still owns users and linked OAuth accounts.
-   */
-  session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 30 },
-  trustHost: true,
   providers: [
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      allowDangerousEmailAccountLinking: true,
-    }),
+    ...authConfig.providers,
     Credentials({
       name: "Email and password",
       credentials: {
@@ -53,50 +48,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-  pages: {
-    signIn: "/auth/signin",
-    error: "/auth/error",
-    newUser: "/auth/signup",
-  },
   callbacks: {
-    async jwt({ token, user, trigger }) {
-      if (user?.id) token.uid = user.id;
+    ...authConfig.callbacks,
+    async jwt({ token, user, trigger, ...rest }) {
+      const next = await authConfig.callbacks.jwt({ token, user, trigger, ...rest });
 
-      // Keep name/admin fresh without a database read on every request.
-      if (trigger === "update" || (token.email && !token.uid)) {
+      // Only the Node instance can reach the database, so profile refreshes
+      // happen here rather than in the shared config.
+      if (trigger === "update" || (next.email && !next.uid)) {
         const dbUser = await prisma.user.findUnique({
-          where: { email: token.email as string },
+          where: { email: next.email as string },
           select: { id: true, name: true, image: true },
         });
         if (dbUser) {
-          token.uid = dbUser.id;
-          token.name = dbUser.name;
-          token.picture = dbUser.image;
+          next.uid = dbUser.id;
+          next.name = dbUser.name;
+          next.picture = dbUser.image;
         }
       }
 
-      token.isAdmin =
-        !!token.email &&
-        !!process.env.ADMIN_EMAIL &&
-        token.email === process.env.ADMIN_EMAIL;
-
-      return token;
-    },
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.id = (token.uid as string) ?? token.sub ?? "";
-        session.user.isAdmin = Boolean(token.isAdmin);
-      }
-      return session;
-    },
-    async redirect({ url, baseUrl }) {
-      if (url.startsWith("/")) return `${baseUrl}${url}`;
-      try {
-        if (new URL(url).origin === baseUrl) return url;
-      } catch {
-        /* fall through */
-      }
-      return baseUrl;
+      return next;
     },
   },
   events: {

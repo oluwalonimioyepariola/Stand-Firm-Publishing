@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { auth } from "@/lib/auth";
+import NextAuth from "next-auth";
+
+import { authConfig } from "@/lib/auth.config";
+
+// Edge-safe instance: JWT decoding only, no adapter, no Prisma, no bcrypt.
+const { auth } = NextAuth(authConfig);
 
 type AuthedRequest = NextRequest & {
   auth: { user?: { email?: string | null; isAdmin?: boolean } } | null;
