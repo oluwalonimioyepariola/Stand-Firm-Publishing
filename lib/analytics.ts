@@ -399,7 +399,10 @@ function buildPreviewDataset(now: Date): PreviewDataset {
       const items: RawOrderItem[] = [...chosen].map((bookIndex, line) => {
         const source = PREVIEW_BOOKS[bookIndex];
         const unit =
-          format === "DIGITAL" ? (source.digitalPrice ?? source.price * 0.6) : source.price;
+          format === "DIGITAL"
+            ? // Free download; some readers add a gift.
+              ([0, 0, 0, 3, 5][Math.floor(random() * 5)] ?? 0)
+            : source.price;
         return {
           id: fakeId("cit", sequence * 10 + line),
           bookId: books[bookIndex].id,

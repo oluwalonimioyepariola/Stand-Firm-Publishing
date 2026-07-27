@@ -27,7 +27,6 @@ type BookFormValues = {
   isbn: string;
   pages: string;
   price: string;
-  digitalPrice: string;
   stock: string;
   coverImage: string;
   digitalFileUrl: string;
@@ -50,7 +49,6 @@ function initialValues(book?: Book): BookFormValues {
     isbn: book?.isbn ?? "",
     pages: book?.pages != null ? String(book.pages) : "",
     price: book?.price != null ? String(book.price) : "",
-    digitalPrice: book?.digitalPrice != null ? String(book.digitalPrice) : "",
     stock: book?.stock != null ? String(book.stock) : "100",
     coverImage: book?.coverImage ?? "",
     digitalFileUrl: book?.digitalFileUrl ?? "",
@@ -76,8 +74,6 @@ function validate(values: BookFormValues): FormErrors {
   if (!values.price.trim()) errors.price = "A physical price is required.";
   else if (!isMoney(values.price)) errors.price = "Use pounds and pence, e.g. 12.99.";
 
-  if (values.digitalPrice.trim() && !isMoney(values.digitalPrice))
-    errors.digitalPrice = "Use pounds and pence, e.g. 7.99.";
 
   if (!/^\d+$/.test(values.stock.trim())) errors.stock = "Stock must be a whole number.";
 
@@ -108,7 +104,8 @@ function toPayload(values: BookFormValues) {
     isbn: values.isbn.trim() || null,
     pages: values.pages.trim() || null,
     price: values.price.trim(),
-    digitalPrice: values.digitalPrice.trim() || null,
+    // Ebooks are free; the column is left as-is rather than charged.
+    digitalPrice: null,
     stock: values.stock.trim() || "0",
     coverImage: values.coverImage.trim(),
     digitalFileUrl: values.digitalFileUrl.trim() || null,
@@ -339,17 +336,14 @@ export function BookForm({ book }: { book?: Book }) {
             </Field>
 
             <Field>
-              <Label htmlFor="book-digital-price">Digital price (£)</Label>
-              <Input
-                id="book-digital-price"
-                value={values.digitalPrice}
-                onChange={(event) => set("digitalPrice", event.target.value)}
-                aria-invalid={invalid("digitalPrice")}
-                inputMode="decimal"
-                placeholder="7.99"
-              />
-              <FieldHint>Leave blank for a free download.</FieldHint>
-              <FieldError>{errors.digitalPrice}</FieldError>
+              <Label>Ebook price</Label>
+              <div className="flex h-11 items-center rounded-md border border-line bg-white/[0.02] px-3.5 text-[0.9375rem] text-fg">
+                Free
+              </div>
+              <FieldHint>
+                Every ebook is free to download. Readers can add an optional gift at
+                checkout, which is charged instead of a cover price.
+              </FieldHint>
             </Field>
 
             <Field>

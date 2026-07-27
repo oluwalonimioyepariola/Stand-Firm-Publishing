@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 type CardBook = Pick<
   Book,
-  "title" | "slug" | "author" | "coverImage" | "category" | "price" | "digitalPrice" | "isNewRelease"
+  "title" | "slug" | "author" | "coverImage" | "category" | "price" | "hasDigital" | "isNewRelease"
 >;
 
 export function BookCard({
@@ -48,8 +48,12 @@ export function BookCard({
         </h3>
         <p className="mt-1.5 flex items-baseline gap-2 text-sm text-fg-muted">
           <span className="tnum">{formatPrice(book.price)}</span>
-          <span className="text-fg-subtle">·</span>
-          <span className="text-fg-subtle">ebook free</span>
+          {book.hasDigital && (
+            <>
+              <span className="text-fg-subtle">·</span>
+              <span className="text-fg-subtle">ebook free</span>
+            </>
+          )}
         </p>
       </div>
     </Link>
