@@ -43,7 +43,7 @@ npm run dev                        # http://localhost:3000
 | `NEXTAUTH_URL` | yes | Origin of the running app |
 | `NEXT_PUBLIC_SITE_URL` | **in production** | Public origin used for canonicals, `og:image` and the sitemap. Without it these fall back to `NEXT_PUBLIC_APP_URL`, which is localhost in development — link previews will not load |
 | `NEXT_PUBLIC_APP_URL` | yes | App origin used for Stripe redirects |
-| `ADMIN_EMAIL` | yes | The single account allowed into `/admin` |
+| `ADMIN_EMAIL` | yes | Accounts allowed into `/admin`. Comma-separated for several owners, e.g. `a@x.com,b@y.com`. Matched case-insensitively |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | yes | Google sign-in |
 | `STRIPE_SECRET_KEY` | yes | Payments |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | yes | Client-side Stripe |
@@ -70,7 +70,7 @@ as "not yet sent" in admin until someone uploads the file and presses **Send
 download links** on that order. A customer is never emailed a download that does
 not exist.
 
-**Admin** is one account, matched on `ADMIN_EMAIL`. It is guarded twice: in
+**Admin** is whoever is listed in `ADMIN_EMAIL` (comma-separated). It is guarded twice: in
 `middleware.ts` and again in `app/admin/layout.tsx`, so a misconfigured matcher
 cannot expose it.
 

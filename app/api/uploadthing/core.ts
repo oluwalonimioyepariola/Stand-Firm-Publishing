@@ -2,6 +2,7 @@ import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
 
 import { auth } from "@/lib/auth";
+import { isAdminEmail } from "@/lib/admin";
 
 const f = createUploadthing();
 
@@ -14,7 +15,7 @@ export const ourFileRouter = {
       const session = await auth();
       const email = session?.user?.email;
 
-      if (!email || !process.env.ADMIN_EMAIL || email !== process.env.ADMIN_EMAIL) {
+      if (!isAdminEmail(email)) {
         throw new UploadThingError("Unauthorized");
       }
 
@@ -33,7 +34,7 @@ export const ourFileRouter = {
       const session = await auth();
       const email = session?.user?.email;
 
-      if (!email || !process.env.ADMIN_EMAIL || email !== process.env.ADMIN_EMAIL) {
+      if (!isAdminEmail(email)) {
         throw new UploadThingError("Unauthorized");
       }
 

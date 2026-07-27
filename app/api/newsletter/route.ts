@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { Resend } from "resend";
 
+import { adminRecipients } from "@/lib/admin";
+
 const schema = z.object({ email: z.string().email("Enter a valid email address") });
 
 export async function POST(req: Request) {
@@ -23,7 +25,7 @@ export async function POST(req: Request) {
   const { email } = parsed.data;
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
-  const admin = process.env.ADMIN_EMAIL;
+  const admin = adminRecipients();
 
   if (!apiKey || !from) {
     // Nothing to send with — accept quietly rather than showing an error.
@@ -47,7 +49,7 @@ export async function POST(req: Request) {
       ].join("\n"),
     });
 
-    if (admin) {
+    if (admin.length > 0) {
       await resend.emails.send({
         from,
         to: admin,

@@ -1,6 +1,8 @@
 import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 
+import { isAdminEmail } from "./admin";
+
 /**
  * The edge-safe half of the Auth.js setup.
  *
@@ -32,10 +34,7 @@ export const authConfig = {
     async jwt({ token, user }) {
       if (user?.id) token.uid = user.id;
 
-      token.isAdmin =
-        !!token.email &&
-        !!process.env.ADMIN_EMAIL &&
-        token.email === process.env.ADMIN_EMAIL;
+      token.isAdmin = isAdminEmail(token.email);
 
       return token;
     },

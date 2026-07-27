@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { Resend } from "resend";
 
+import { adminRecipients } from "@/lib/admin";
+
 const SUBJECTS = [
   "General enquiry",
   "Media & interviews",
@@ -41,9 +43,9 @@ export async function POST(req: Request) {
   const { name, email, subject, message } = parsed.data;
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
-  const admin = process.env.ADMIN_EMAIL;
+  const admin = adminRecipients();
 
-  if (!apiKey || !from || !admin) {
+  if (!apiKey || !from || admin.length === 0) {
     // Email isn't configured in this environment — accept quietly rather than
     // showing the sender an error they can do nothing about.
     return NextResponse.json({ ok: true });

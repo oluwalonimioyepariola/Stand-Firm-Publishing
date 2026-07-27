@@ -1,6 +1,7 @@
 import type { OrderFormat, OrderStatus, PaymentStatus } from "@prisma/client";
 
 import { PREVIEW_BOOKS, PREVIEW_ENABLED } from "@/lib/fixtures";
+import { ADMIN_EMAILS } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import {
   addDays,
@@ -332,7 +333,7 @@ function buildPreviewDataset(now: Date): PreviewDataset {
   const people = [
     {
       name: "Andrew D. Umoren",
-      email: process.env.ADMIN_EMAIL || "andrew@standfirmpublishing.co.uk",
+      email: ADMIN_EMAILS[0] ?? "andrew@standfirmpublishing.co.uk",
     },
     ...PREVIEW_CUSTOMERS,
   ];
@@ -1158,7 +1159,7 @@ export async function getAdminPayments(): Promise<AdminPaymentRow[]> {
 /** Customers with lifetime value, order count and first/last order date. */
 export async function getAdminCustomers(): Promise<AdminCustomerRow[]> {
   // Resolved here so `ADMIN_EMAIL` stays server-side; the row carries a boolean.
-  const adminEmail = (process.env.ADMIN_EMAIL ?? "").toLowerCase();
+  const admins = ADMIN_EMAILS;
 
   const shape = (
     customers: RawCustomer[],
@@ -1191,7 +1192,7 @@ export async function getAdminCustomers(): Promise<AdminCustomerRow[]> {
           ),
           firstOrderAt: dates.length ? new Date(dates[0]).toISOString() : null,
           lastOrderAt: dates.length ? new Date(dates[dates.length - 1]).toISOString() : null,
-          isAdmin: adminEmail.length > 0 && customer.email.toLowerCase() === adminEmail,
+          isAdmin: admins.includes(customer.email.toLowerCase()),
         };
       })
       .sort((a, b) => b.revenue - a.revenue || b.orders - a.orders);

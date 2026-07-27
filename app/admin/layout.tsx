@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AdminMobileBar } from "@/components/admin/AdminMobileBar";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { auth } from "@/lib/auth";
+import { isAdminEmail } from "@/lib/admin";
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · Admin · Stand Firm Publishing" },
@@ -27,10 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/auth/signin?callbackUrl=%2Fadmin");
   }
 
-  const configuredAdmin = process.env.ADMIN_EMAIL;
-  const isAdmin =
-    session.user.isAdmin === true ||
-    (!!configuredAdmin && session.user.email === configuredAdmin);
+  const isAdmin = session.user.isAdmin === true || isAdminEmail(session.user.email);
 
   if (!isAdmin) {
     redirect("/");

@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import NextAuth from "next-auth";
 
 import { authConfig } from "@/lib/auth.config";
+import { isAdminEmail } from "@/lib/admin";
 
 // Edge-safe instance: JWT decoding only, no adapter, no Prisma, no bcrypt.
 const { auth } = NextAuth(authConfig);
@@ -14,7 +15,7 @@ type AuthedRequest = NextRequest & {
 
 /**
  * `isAdmin` is decided once in the JWT callback (lib/auth.ts) and travels in the
- * token, so the middleware does not depend on ADMIN_EMAIL being readable in this
+ * token, so the middleware does not depend on the admin list being readable in this
  * runtime. The email comparison is kept as a belt-and-braces fallback.
  */
 export default auth((req: AuthedRequest) => {
@@ -29,8 +30,7 @@ export default auth((req: AuthedRequest) => {
   if (pathname.startsWith("/admin")) {
     if (!user) return signInTo(pathname);
 
-    const adminEmail = process.env.ADMIN_EMAIL;
-    const isAdmin = user.isAdmin === true || (!!adminEmail && user.email === adminEmail);
+    const isAdmin = user.isAdmin === true || isAdminEmail(user.email);
     if (!isAdmin) return NextResponse.redirect(new URL("/", req.url));
   }
 

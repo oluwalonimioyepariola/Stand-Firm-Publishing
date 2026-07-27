@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { OrderStatus, Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
+import { isAdminEmail } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import { sendOrderProcessingEmail, sendOrderDeliveredEmail } from "@/lib/email";
 import { deliverDigitalOrder } from "@/lib/fulfilment";
 
 function isAdmin(email?: string | null) {
-  return email === process.env.ADMIN_EMAIL;
+  return isAdminEmail(email);
 }
 
 const ORDER_STATUSES: OrderStatus[] = ["PENDING", "PROCESSING", "DELIVERED", "CANCELLED"];

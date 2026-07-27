@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { isAdminEmail } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 
 function isAdmin(email?: string | null) {
-  return email === process.env.ADMIN_EMAIL;
+  return isAdminEmail(email);
 }
 
 export async function GET() {
