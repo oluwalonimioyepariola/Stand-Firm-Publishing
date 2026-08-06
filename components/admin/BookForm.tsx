@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Book } from "@prisma/client";
+
+import { MAX_HERO_BOOKS, type HeroSlotSummary } from "@/lib/hero";
 import { Loader2, Trash2 } from "lucide-react";
 
 import { ToggleField } from "@/components/admin/ToggleField";
@@ -34,6 +36,7 @@ type BookFormValues = {
   hasDigital: boolean;
   isNewRelease: boolean;
   isFeatured: boolean;
+  showInHero: boolean;
 };
 
 type FormErrors = Partial<Record<keyof BookFormValues, string>>;
@@ -56,6 +59,7 @@ function initialValues(book?: Book): BookFormValues {
     hasDigital: book?.hasDigital ?? true,
     isNewRelease: book?.isNewRelease ?? false,
     isFeatured: book?.isFeatured ?? false,
+    showInHero: book?.heroPosition != null,
   };
 }
 
@@ -113,6 +117,7 @@ function toPayload(values: BookFormValues) {
     hasDigital: values.hasDigital,
     isNewRelease: values.isNewRelease,
     isFeatured: values.isFeatured,
+    showInHero: values.showInHero,
   };
 }
 
@@ -133,7 +138,13 @@ async function readError(response: Response): Promise<string> {
  * One form for both creating and editing. Sectioned, single column, validated
  * in the browser before it ever hits the API.
  */
-export function BookForm({ book }: { book?: Book }) {
+export function BookForm({
+  book,
+  heroSlots,
+}: {
+  book?: Book;
+  heroSlots: HeroSlotSummary;
+}) {
   const router = useRouter();
   const { toast } = useToast();
 
@@ -143,6 +154,16 @@ export function BookForm({ book }: { book?: Book }) {
   const [submitted, setSubmitted] = useState(false);
 
   const editing = Boolean(book);
+
+  const alreadyOnHero = book?.heroPosition != null;
+  const heroFull = !alreadyOnHero && heroSlots.remaining === 0;
+  const heroHint = alreadyOnHero
+    ? `Currently in slot ${book?.heroPosition} of ${MAX_HERO_BOOKS}. Turning this off promotes the others.`
+    : heroFull
+      ? `All ${MAX_HERO_BOOKS} hero places are taken by ${heroSlots.titles
+          .map((entry) => entry.title)
+          .join(", ")}. Remove one to free a place.`
+      : `${heroSlots.remaining} of ${MAX_HERO_BOOKS} places left on the hero.`;
 
   function set<K extends keyof BookFormValues>(key: K, value: BookFormValues[K]) {
     setValues((previous) => ({ ...previous, [key]: value }));
@@ -492,6 +513,13 @@ export function BookForm({ book }: { book?: Book }) {
               checked={values.isFeatured}
               onChange={(next) => set("isFeatured", next)}
             />
+            <ToggleRow
+              label="Show on the home hero"
+              hint={heroHint}
+              checked={values.showInHero}
+              disabled={!values.showInHero && heroSlots.remaining === 0}
+              onChange={(next) => set("showInHero", next)}
+            />
           </div>
         </FormSection>
       </div>
@@ -554,16 +582,24 @@ function ToggleRow({
   checked,
   onChange,
   error,
+  disabled,
 }: {
   label: string;
   hint?: string;
   checked: boolean;
   onChange: (next: boolean) => void;
   error?: string;
+  disabled?: boolean;
 }) {
   return (
     <div>
-      <ToggleField label={label} hint={hint} checked={checked} onChange={onChange} />
+      <ToggleField
+        label={label}
+        hint={hint}
+        checked={checked}
+        onChange={onChange}
+        disabled={disabled}
+      />
       <FieldError className="mt-1.5">{error}</FieldError>
     </div>
   );

@@ -447,6 +447,11 @@ function BookFlags({ book }: { book: Book }) {
         New release
       </Badge>
     ),
+    book.heroPosition != null && (
+      <Badge key="hero" variant="default">
+        Hero {book.heroPosition}
+      </Badge>
+    ),
     book.hasDigital && (
       <Badge key="digital" variant="quiet">
         {book.hasPhysical ? "Digital" : "Digital only"}

@@ -74,6 +74,26 @@ export async function getRelatedBooks(book: Book, take = 4): Promise<Book[]> {
   );
 }
 
+/**
+ * The hero selection, exactly as curated in the admin. No fallback: if nothing
+ * is switched on, the hero shows no covers. Guessing here made the admin switch
+ * look broken, because the display never changed.
+ */
+export async function getHeroBooks(): Promise<Book[]> {
+  return safe(
+    () =>
+      prisma.book.findMany({
+        where: { heroPosition: { not: null } },
+        orderBy: { heroPosition: "asc" },
+        take: 3,
+      }),
+    [],
+    PREVIEW_BOOKS.filter((book) => book.heroPosition != null)
+      .sort((a, b) => (a.heroPosition ?? 0) - (b.heroPosition ?? 0))
+      .slice(0, 3),
+  );
+}
+
 export async function getBookSlugs(): Promise<{ slug: string; updatedAt: Date }[]> {
   return safe(
     () => prisma.book.findMany({ select: { slug: true, updatedAt: true } }),

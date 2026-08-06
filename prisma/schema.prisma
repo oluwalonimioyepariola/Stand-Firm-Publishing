@@ -82,6 +82,8 @@ model Book {
   tags            String[] @default([])
   isNewRelease    Boolean  @default(false)
   isFeatured      Boolean  @default(false)
+  /// 1-3 = the slot this title occupies on the home hero. Null = not on it.
+  heroPosition    Int?
   hasDigital      Boolean  @default(true)
   hasPhysical     Boolean  @default(true)
   digitalFileUrl  String?  // URL of digital file (PDF etc.)

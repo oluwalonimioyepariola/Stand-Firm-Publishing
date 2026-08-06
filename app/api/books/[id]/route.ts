@@ -6,6 +6,7 @@ import { isAdminEmail } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
 import { deleteReplacedCover, deleteUploadedFile } from "@/lib/uploads";
+import { resolveHeroPosition } from "@/lib/hero";
 
 function isAdmin(email?: string | null) {
   return isAdminEmail(email);
@@ -25,13 +26,21 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
   }
 
   const { id } = await params;
-  const data = await req.json();
+  const { showInHero, ...data } = await req.json();
 
   const existing = await prisma.book.findUnique({
     where: { id },
     select: { coverImage: true },
   });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  // Resolving first means a full hero is reported before anything is written.
+  let heroPosition: number | null | undefined;
+  if (showInHero !== undefined) {
+    const hero = await resolveHeroPosition(id, showInHero === true);
+    if (!hero.ok) return NextResponse.json({ error: hero.error }, { status: 409 });
+    heroPosition = hero.heroPosition;
+  }
 
   try {
     const book = await prisma.book.update({
@@ -43,6 +52,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         digitalPrice: data.digitalPrice ? parseFloat(data.digitalPrice) : undefined,
         stock: data.stock ? parseInt(data.stock) : undefined,
         pages: data.pages ? parseInt(data.pages) : undefined,
+        heroPosition,
       },
     });
 
@@ -76,10 +86,14 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
   const existing = await prisma.book.findUnique({
     where: { id },
-    select: { coverImage: true },
+    select: { coverImage: true, heroPosition: true },
   });
 
   try {
+    if (existing?.heroPosition != null) {
+      // Free the hero place and close the gap before the row disappears.
+      await resolveHeroPosition(id, false);
+    }
     await prisma.book.delete({ where: { id } });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {

@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { BookCover } from "@/components/books/BookCover";
+import { cn } from "@/lib/utils";
 
 const FACTS = [
   { value: "5", label: "Titles in print" },
@@ -14,6 +15,7 @@ const FACTS = [
 export function Hero({ books }: { books: Book[] }) {
   const stack = books.slice(0, 3);
   const lead = stack[0];
+  const hasCovers = stack.length > 0;
 
   return (
     <section className="grain relative overflow-hidden border-b border-line">
@@ -27,8 +29,13 @@ export function Hero({ books }: { books: Book[] }) {
         }}
       />
 
-      <div className="container-page relative grid items-center gap-14 pt-14 pb-20 md:pt-20 md:pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pt-24 lg:pb-28">
-        <div className="max-w-xl">
+      <div
+        className={cn(
+          "container-page relative grid items-center gap-14 pt-14 pb-20 md:pt-20 md:pb-24 lg:gap-16 lg:pt-24 lg:pb-28",
+          hasCovers && "lg:grid-cols-[1.05fr_0.95fr]",
+        )}
+      >
+        <div className={cn("max-w-xl", !hasCovers && "lg:max-w-2xl")}>
           <p className="eyebrow">Independent Christian publisher</p>
 
           <h1 className="display-1 mt-5">
@@ -72,7 +79,7 @@ export function Hero({ books }: { books: Book[] }) {
         </div>
 
         {/* Cover display — a bookshop table, not a floating card */}
-        {stack.length > 0 && (
+        {hasCovers && (
           <div className="relative mx-auto w-full max-w-[28rem] lg:max-w-none lg:justify-self-end">
             <div className="grid grid-cols-[0.78fr_1fr_0.78fr] items-end gap-3 pb-7 sm:gap-5">
               {stack[1] ? (

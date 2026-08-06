@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { BookForm } from "@/components/admin/BookForm";
+import { getHeroSlots } from "@/lib/hero";
 
 export const metadata: Metadata = { title: "Add a book" };
 
-export default function NewBookPage() {
+export default async function NewBookPage() {
+  const heroSlots = await getHeroSlots();
+
   return (
     <>
       <AdminPageHeader
@@ -15,7 +18,7 @@ export default function NewBookPage() {
         meta="The slug is generated from the title when the book is saved."
       />
 
-      <BookForm />
+      <BookForm heroSlots={heroSlots} />
     </>
   );
 }

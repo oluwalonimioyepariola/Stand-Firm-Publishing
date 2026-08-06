@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { BookForm } from "@/components/admin/BookForm";
+import { getHeroSlots } from "@/lib/hero";
 import { Button } from "@/components/ui/button";
 import { getAllBooks } from "@/lib/queries";
 import { formatPrice } from "@/lib/utils";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default async function EditBookPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const heroSlots = await getHeroSlots();
 
   // Read through `lib/queries` so the page degrades and previews like the rest
   // of the site. The catalogue is small enough that filtering here is cheaper
@@ -40,7 +42,7 @@ export default async function EditBookPage({ params }: { params: Promise<{ id: s
         }
       />
 
-      <BookForm book={book} />
+      <BookForm book={book} heroSlots={heroSlots} />
     </>
   );
 }

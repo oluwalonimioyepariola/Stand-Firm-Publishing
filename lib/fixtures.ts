@@ -19,6 +19,7 @@ const base = {
   createdAt: new Date("2025-09-01"),
   updatedAt: new Date("2025-09-01"),
   longDescription: null,
+  heroPosition: null,
 };
 
 export const PREVIEW_BOOKS: Book[] = [
@@ -27,6 +28,7 @@ export const PREVIEW_BOOKS: Book[] = [
     id: "px1",
     title: "Stand Firm! Like Hezekiah",
     slug: "stand-firm-like-hezekiah",
+    heroPosition: 3,
     description:
       "Standing strong in faith when the enemy surrounds you. A study of Hezekiah's unwavering trust in God during one of the most dangerous moments in Israel's history.",
     longDescription:
@@ -46,6 +48,7 @@ export const PREVIEW_BOOKS: Book[] = [
     id: "px2",
     title: "The Double-Minded Man",
     slug: "the-double-minded-man",
+    heroPosition: 1,
     description:
       "The danger of divided loyalties and how to make up your mind. A deep dive into the power of wholehearted devotion to God.",
     longDescription:
@@ -65,6 +68,7 @@ export const PREVIEW_BOOKS: Book[] = [
     id: "px3",
     title: "Mephibosheth",
     slug: "mephibosheth",
+    heroPosition: 2,
     description:
       "The story of undeserved grace and a seat at the King's table — how Mephibosheth foreshadowed Christ and the gospel.",
     longDescription:

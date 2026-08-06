@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/admin";
+import { resolveHeroPosition } from "@/lib/hero";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
 
@@ -17,8 +18,11 @@ export async function POST(req: NextRequest) {
   const session = await auth();
   if (!isAdmin(session?.user?.email)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const data = await req.json();
+  const { showInHero, ...data } = await req.json();
   const slug = slugify(data.title);
+
+  const hero = await resolveHeroPosition(null, showInHero === true);
+  if (!hero.ok) return NextResponse.json({ error: hero.error }, { status: 409 });
 
   const book = await prisma.book.create({
     data: {
@@ -29,6 +33,7 @@ export async function POST(req: NextRequest) {
       stock: parseInt(data.stock || "100"),
       pages: data.pages ? parseInt(data.pages) : null,
       tags: data.tags || [],
+      heroPosition: hero.heroPosition,
     },
   });
 
