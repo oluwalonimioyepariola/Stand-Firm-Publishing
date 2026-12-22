@@ -4,7 +4,7 @@ import { ResetPasswordForm } from "./ResetPasswordForm";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
-  title: "Choose a new password",
+  title: "Choose a New Password",
   robots: { index: false, follow: false },
 };
 

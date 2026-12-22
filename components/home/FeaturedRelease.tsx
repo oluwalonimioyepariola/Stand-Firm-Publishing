@@ -28,7 +28,7 @@ export function FeaturedRelease({ book }: { book: Book }) {
 
           <div className="max-w-xl">
             <p className="eyebrow">
-              {book.isNewRelease ? "New release" : "Featured title"} · {book.category}
+              {book.isNewRelease ? "New Release" : "Featured Title"} · {book.category}
             </p>
 
             <h2 className="display-2 mt-4">{book.title}</h2>
@@ -57,7 +57,7 @@ export function FeaturedRelease({ book }: { book: Book }) {
               {book.hasDigital ? (
                 <p className="flex items-center gap-2 text-sm text-fg-muted">
                   <BookOpen className="size-4 text-fg-subtle" />
-                  Ebook <span className="font-medium text-fg">free</span>
+                  <span className="font-medium text-fg">Free</span> ebook
                 </p>
               ) : null}
               {book.pages ? (
@@ -68,12 +68,12 @@ export function FeaturedRelease({ book }: { book: Book }) {
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" asChild>
                 <Link href={`/books/${book.slug}`}>
-                  Read more
+                  Read More
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
               <Button variant="outline" size="lg" asChild>
-                <Link href="/books">See all titles</Link>
+                <Link href="/books">See All Titles</Link>
               </Button>
             </div>
           </div>

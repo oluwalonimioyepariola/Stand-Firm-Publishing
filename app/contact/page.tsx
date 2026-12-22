@@ -39,7 +39,7 @@ export default function ContactPage() {
     <>
       <PageHeader
         eyebrow="Get in touch"
-        title="Contact us"
+        title="Contact Us"
         lede="One person reads this inbox, so plain detail helps. We reply to most enquiries within two working days."
       />
 

@@ -502,7 +502,7 @@ export function BookForm({
         <FormSection title="Flags" description="Where the book shows up on the storefront.">
           <div className="flex flex-col gap-4">
             <ToggleRow
-              label="New release"
+              label="New Release"
               hint="Appears in the new releases band."
               checked={values.isNewRelease}
               onChange={(next) => set("isNewRelease", next)}
@@ -527,7 +527,7 @@ export function BookForm({
       <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-6">
         <Button type="submit" disabled={saving}>
           {saving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-          {saving ? "Saving…" : editing ? "Save changes" : "Add book"}
+          {saving ? "Saving…" : editing ? "Save Changes" : "Add Book"}
         </Button>
 
         <Button type="button" variant="outline" disabled={saving} onClick={() => router.back()}>

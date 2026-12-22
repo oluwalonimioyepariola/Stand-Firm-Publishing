@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
 
 export const metadata: Metadata = {
-  title: "Reset your password",
+  title: "Reset Your Password",
   robots: { index: false, follow: false },
 };
 

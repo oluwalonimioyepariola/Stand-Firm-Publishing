@@ -23,7 +23,7 @@ export default async function CheckoutPage() {
     <>
       <PageHeader
         eyebrow="Checkout"
-        title="Complete your order"
+        title="Complete Your Order"
         lede="One page, then Stripe's secure payment form. Nothing is charged until you confirm there."
       />
 

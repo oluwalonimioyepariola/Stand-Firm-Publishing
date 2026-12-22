@@ -15,7 +15,7 @@ export function ClosingCta() {
           </div>
           <Button size="lg" asChild>
             <Link href="/books">
-              Browse the catalogue
+              Browse the Catalogue
               <ArrowRight className="size-4" />
             </Link>
           </Button>

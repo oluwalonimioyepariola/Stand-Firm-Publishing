@@ -12,7 +12,7 @@ export function CatalogueGrid({ books }: { books: Book[] }) {
           eyebrow="The catalogue"
           title="Books written to be read, marked and lived"
           description="Short enough to finish, weighty enough to return to. Each title works on its own or as part of a study group."
-          action={{ href: "/books", label: "All books" }}
+          action={{ href: "/books", label: "All Books" }}
         />
 
         <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-5 lg:gap-x-8 lg:gap-y-12">

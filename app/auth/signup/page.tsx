@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SignUpForm } from "./SignUpForm";
 
 export const metadata: Metadata = {
-  title: "Create an account",
+  title: "Create an Account",
   description: "Create a Stand Firm Publishing account to track orders and ebook downloads.",
   robots: { index: false, follow: false },
 };

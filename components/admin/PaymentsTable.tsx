@@ -60,7 +60,7 @@ export function PaymentsTable({ payments }: { payments: AdminPaymentRow[] }) {
         description="Stripe writes a record here for every checkout — successful, pending or refunded."
         action={
           <Button variant="outline" asChild>
-            <Link href="/admin/orders">Review orders</Link>
+            <Link href="/admin/orders">Review Orders</Link>
           </Button>
         }
       />
@@ -122,7 +122,7 @@ export function PaymentsTable({ payments }: { payments: AdminPaymentRow[] }) {
                 setStatus("ALL");
               }}
             >
-              Clear filters
+              Clear Filters
             </Button>
           }
         />

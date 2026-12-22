@@ -51,7 +51,7 @@ export function BookCard({
           {book.hasDigital && (
             <>
               <span className="text-fg-subtle">·</span>
-              <span className="text-fg-subtle">ebook free</span>
+              <span className="text-fg-subtle">Free ebook</span>
             </>
           )}
         </p>

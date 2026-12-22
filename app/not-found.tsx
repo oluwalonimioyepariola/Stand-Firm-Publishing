@@ -22,10 +22,10 @@ export default function NotFound() {
 
       <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
         <Button size="lg" asChild>
-          <Link href="/books">Browse the catalogue</Link>
+          <Link href="/books">Browse the Catalogue</Link>
         </Button>
         <Button variant="outline" size="lg" asChild>
-          <Link href="/">Back to home</Link>
+          <Link href="/">Back to Home</Link>
         </Button>
       </div>
     </div>

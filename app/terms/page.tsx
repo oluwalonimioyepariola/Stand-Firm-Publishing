@@ -28,7 +28,7 @@ export default function TermsPage() {
     <>
       <PageHeader
         eyebrow="Legal"
-        title="Terms & conditions"
+        title="Terms & Conditions"
         lede="The agreement between you and Stand Firm Publishing when you buy a book from this site. Written to be read, not to be got past."
       >
         <div className="max-w-[30rem]">

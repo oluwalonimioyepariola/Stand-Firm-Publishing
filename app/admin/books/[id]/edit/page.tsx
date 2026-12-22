@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { getAllBooks } from "@/lib/queries";
 import { formatPrice } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Edit book" };
+export const metadata: Metadata = { title: "Edit Book" };
 export const dynamic = "force-dynamic";
 
 export default async function EditBookPage({ params }: { params: Promise<{ id: string }> }) {

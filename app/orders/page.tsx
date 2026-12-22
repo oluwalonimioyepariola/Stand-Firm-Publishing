@@ -20,7 +20,7 @@ import {
 import { formatDate, formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "My orders",
+  title: "My Orders",
   description: "Every order you have placed with Stand Firm Publishing.",
   robots: { index: false, follow: false },
 };
@@ -39,7 +39,7 @@ export default async function OrdersPage() {
     <>
       <PageHeader
         eyebrow="Your account"
-        title="My orders"
+        title="My Orders"
         lede="Every order you have placed with us, newest first. Open one for the delivery address, tracking and payment record."
       >
         {orders.length > 0 && (
@@ -68,10 +68,10 @@ export default async function OrdersPage() {
             action={
               <>
                 <Button asChild>
-                  <Link href="/books">Browse the catalogue</Link>
+                  <Link href="/books">Browse the Catalogue</Link>
                 </Button>
                 <Button variant="outline" asChild>
-                  <Link href="/books/new-releases">New releases</Link>
+                  <Link href="/books/new-releases">New Releases</Link>
                 </Button>
               </>
             }
@@ -87,7 +87,7 @@ export default async function OrdersPage() {
             )}
             {settled.length > 0 && (
               <OrderGroup
-                heading={open.length > 0 ? "Completed" : "All orders"}
+                heading={open.length > 0 ? "Completed" : "All Orders"}
                 orders={settled}
               />
             )}

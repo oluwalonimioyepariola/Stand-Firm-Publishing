@@ -50,7 +50,7 @@ export default async function AdminOverviewPage() {
           <>
             {analytics.isPreview && <Badge variant="outline">Preview data</Badge>}
             <Button variant="brass" asChild>
-              <Link href="/admin/books/new">Add a book</Link>
+              <Link href="/admin/books/new">Add a Book</Link>
             </Button>
           </>
         }
@@ -101,7 +101,7 @@ export default async function AdminOverviewPage() {
             <SectionCard
               title="Top titles"
               description={`By revenue, last ${analytics.windowDays} days`}
-              link={{ href: "/admin/books", label: "All books" }}
+              link={{ href: "/admin/books", label: "All Books" }}
               bodyClassName="p-0 pb-4"
             >
               <TopTitlesTable
@@ -125,7 +125,7 @@ export default async function AdminOverviewPage() {
             <SectionCard
               title="Recent orders"
               description="The last eight, newest first"
-              link={{ href: "/admin/orders", label: "All orders" }}
+              link={{ href: "/admin/orders", label: "All Orders" }}
               bodyClassName="p-0 pb-4"
             >
               <RecentOrdersTable orders={analytics.recentOrders} />
@@ -139,7 +139,7 @@ export default async function AdminOverviewPage() {
           <SectionCard
             title="Recent payments"
             description="The last six Stripe records"
-            link={{ href: "/admin/payments", label: "All payments" }}
+            link={{ href: "/admin/payments", label: "All Payments" }}
           >
             {analytics.recentPayments.length === 0 ? (
               <p className="py-10 text-center text-[0.875rem] text-fg-subtle">
@@ -204,7 +204,7 @@ function EmptyDashboard({ titles }: { titles: number }) {
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Button variant="brass" asChild>
-          <Link href="/admin/books/new">Add a book</Link>
+          <Link href="/admin/books/new">Add a Book</Link>
         </Button>
         <Button variant="outline" asChild>
           <Link href="/books">View the storefront</Link>

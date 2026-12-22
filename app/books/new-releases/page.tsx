@@ -13,7 +13,7 @@ import { formatDate, formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/books/new-releases" },
-  title: "New releases",
+  title: "New Releases",
   description:
     "The newest titles from Stand Firm Publishing — recently published faith-building books by Andrew D. Umoren, in paperback and ebook.",
 };
@@ -36,8 +36,8 @@ export default async function NewReleasesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="New releases"
-        title="Just published"
+        eyebrow="New Releases"
+        title="Just Published"
         lede="The most recent titles from Stand Firm Publishing, newest first. Every book is printed as a paperback, and most are prepared as an ebook too."
       >
         {newest ? (
@@ -148,7 +148,7 @@ function NewestSpread({ book }: { book: Book }) {
               {book.hasDigital ? (
                 <p className="flex items-center gap-2 text-sm text-fg-muted">
                   <BookOpen aria-hidden="true" className="size-4 text-fg-subtle" />
-                  Ebook <span className="font-medium text-fg">free</span>
+                  <span className="font-medium text-fg">Free</span> ebook
                 </p>
               ) : null}
               {book.pages ? (
@@ -159,12 +159,12 @@ function NewestSpread({ book }: { book: Book }) {
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" asChild>
                 <Link href={`/books/${book.slug}`}>
-                  Read more
+                  Read More
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
               <Button variant="outline" size="lg" asChild>
-                <Link href={`/books/${book.slug}`}>Buying options</Link>
+                <Link href={`/books/${book.slug}`}>Buying Options</Link>
               </Button>
             </div>
           </div>
@@ -193,7 +193,7 @@ function InPreparation({ hasCatalogue }: { hasCatalogue: boolean }) {
             <div className="mt-8">
               <Button size="lg" asChild>
                 <Link href="/books">
-                  {hasCatalogue ? "Browse the catalogue" : "Visit the catalogue"}
+                  {hasCatalogue ? "Browse the Catalogue" : "Visit the Catalogue"}
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -217,7 +217,7 @@ function ClosingLink() {
             href="/books"
             className="focus-brass group inline-flex shrink-0 items-center gap-2 rounded-sm border-b border-line-brass pb-1 text-sm font-medium text-brass-300 transition-colors hover:border-brass-400 hover:text-brass-200"
           >
-            Browse the full catalogue
+            Browse the Full Catalogue
             <ArrowRight
               aria-hidden="true"
               className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"

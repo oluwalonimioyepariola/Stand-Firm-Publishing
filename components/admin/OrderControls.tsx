@@ -175,7 +175,7 @@ export function OrderControls({ order }: { order: AdminOrderDetail }) {
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={saving || !dirty}>
             {saving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-            {saving ? "Saving…" : notifies ? "Save and notify customer" : "Save order"}
+            {saving ? "Saving…" : notifies ? "Save and Notify Customer" : "Save Order"}
           </Button>
 
           {!dirty && !saving && (

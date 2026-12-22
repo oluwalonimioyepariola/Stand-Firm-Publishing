@@ -4,7 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { LogOut, Menu, Package, ShoppingBag, LayoutDashboard, User as UserIcon } from "lucide-react";
+import {
+  LogOut,
+  Menu,
+  Package,
+  ShoppingBag,
+  LayoutDashboard,
+  User as UserIcon,
+} from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -16,19 +23,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useCart } from "@/components/cart/CartProvider";
 import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/books", label: "Books" },
-  { href: "/books/new-releases", label: "New releases" },
+  { href: "/books/new-releases", label: "New Releases" },
   { href: "/missions", label: "Missions" },
   { href: "/about", label: "About" },
 ];
 
-export function Navbar() {
+export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
   const pathname = usePathname() || "/";
   const { data: session } = useSession();
   const { itemCount, setCartOpen } = useCart();
@@ -43,29 +55,46 @@ export function Navbar() {
   }, []);
 
   const isActive = (href: string) =>
-    href === "/" || href === "/books" ? pathname === href : pathname.startsWith(href);
+    bookPage && href === "/books"
+      ? true
+      : href === "/" || href === "/books"
+        ? pathname === href
+        : pathname.startsWith(href);
 
   const initials =
     session?.user?.name
       ?.split(" ")
       .map((n) => n[0])
       .slice(0, 2)
-      .join("") || session?.user?.email?.[0]?.toUpperCase() || "?";
+      .join("") ||
+    session?.user?.email?.[0]?.toUpperCase() ||
+    "?";
 
   return (
     <header
       className={cn(
         "sticky top-0 z-40 w-full transition-colors duration-300",
-        scrolled
-          ? "border-b border-line bg-ink-900/88 backdrop-blur-xl supports-[backdrop-filter]:bg-ink-900/72"
-          : "border-b border-transparent bg-transparent",
+        bookPage
+          ? "relative border-b border-[#a6c6ed30] bg-[#040e20]"
+          : scrolled
+            ? "border-b border-line bg-ink-900"
+            : "border-b border-transparent bg-ink-900",
       )}
     >
-      <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-6 md:h-[4.5rem]">
-        <Logo size="default" priority className="max-[360px]:gap-1.5 max-[360px]:[&>img]:size-8" />
+      <div
+        className={
+          bookPage
+            ? "mx-auto flex w-[89%] max-w-[1180px] min-h-[70px] min-[761px]:min-h-[86px] items-center justify-between gap-2"
+            : "container-page flex h-16 items-center justify-between gap-2 sm:gap-6 md:h-[4.5rem]"
+        }
+      >
+        <Logo />
 
         {/* Desktop nav */}
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        <nav
+          aria-label="Main"
+          className="hidden items-center lg:flex xl:gap-2"
+        >
           {NAV.map((item) => (
             <Link
               key={item.href}
@@ -73,11 +102,17 @@ export function Navbar() {
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
                 "focus-brass relative rounded-md px-3.5 py-2 text-[0.875rem] font-medium transition-colors duration-150",
-                isActive(item.href) ? "text-fg" : "text-fg-muted hover:text-fg",
+                bookPage
+                  ? isActive(item.href)
+                    ? "text-[#efc579]"
+                    : "text-[#d3dce9] hover:text-[#efc579]"
+                  : isActive(item.href)
+                    ? "text-fg"
+                    : "text-fg-muted hover:text-fg",
               )}
             >
               {item.label}
-              {isActive(item.href) && (
+              {!bookPage && isActive(item.href) && (
                 <span className="absolute inset-x-3.5 -bottom-px h-px bg-brass-400" />
               )}
             </Link>
@@ -120,7 +155,7 @@ export function Navbar() {
                 <DropdownMenuItem asChild>
                   <Link href="/orders">
                     <Package />
-                    My orders
+                    My Orders
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -133,24 +168,35 @@ export function Navbar() {
                   <DropdownMenuItem asChild>
                     <Link href="/admin">
                       <LayoutDashboard />
-                      Admin dashboard
+                      Admin Dashboard
                     </Link>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onSelect={() => signOut()}>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onSelect={() => signOut()}
+                >
                   <LogOut />
-                  Sign out
+                  Sign Out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
               <Button variant="ghost" size="sm" asChild>
-                <Link href="/auth/signin">Sign in</Link>
+                <Link href="/auth/signin">Sign In</Link>
               </Button>
-              <Button size="sm" asChild className="hidden lg:inline-flex">
-                <Link href="/auth/signup">Create account</Link>
+              <Button
+                size="sm"
+                asChild
+                className={cn(
+                  "hidden lg:inline-flex",
+                  bookPage &&
+                    "h-10 border-[#efc57999] bg-linear-to-b from-[#17243b] to-[#0b1729] px-4 text-[#efc579] hover:brightness-125",
+                )}
+              >
+                <Link href="/auth/signup">Create Account</Link>
               </Button>
             </div>
           )}
@@ -192,30 +238,34 @@ export function Navbar() {
                   <>
                     <SheetClose asChild>
                       <Button variant="outline" className="w-full" asChild>
-                        <Link href="/orders">My orders</Link>
+                        <Link href="/orders">My Orders</Link>
                       </Button>
                     </SheetClose>
                     {session.user.isAdmin && (
                       <SheetClose asChild>
                         <Button variant="ghost" className="w-full" asChild>
-                          <Link href="/admin">Admin dashboard</Link>
+                          <Link href="/admin">Admin Dashboard</Link>
                         </Button>
                       </SheetClose>
                     )}
-                    <Button variant="ghost" className="w-full" onClick={() => signOut()}>
-                      Sign out
+                    <Button
+                      variant="ghost"
+                      className="w-full"
+                      onClick={() => signOut()}
+                    >
+                      Sign Out
                     </Button>
                   </>
                 ) : (
                   <>
                     <SheetClose asChild>
                       <Button className="w-full" asChild>
-                        <Link href="/auth/signup">Create account</Link>
+                        <Link href="/auth/signup">Create Account</Link>
                       </Button>
                     </SheetClose>
                     <SheetClose asChild>
                       <Button variant="outline" className="w-full" asChild>
-                        <Link href="/auth/signin">Sign in</Link>
+                        <Link href="/auth/signin">Sign In</Link>
                       </Button>
                     </SheetClose>
                   </>

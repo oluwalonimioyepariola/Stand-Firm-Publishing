@@ -104,7 +104,7 @@ export function AdminSidebar({
             href="/"
             className="focus-brass inline-flex w-fit items-center gap-2 rounded-sm text-[0.8125rem] text-brass-300 transition-colors hover:text-brass-200"
           >
-            View storefront
+            View Storefront
             <ExternalLink className="size-3.5" />
           </Link>
 
@@ -114,7 +114,7 @@ export function AdminSidebar({
             className="focus-brass inline-flex w-fit items-center gap-2 rounded-sm text-[0.8125rem] text-fg-subtle transition-colors hover:text-fg"
           >
             <LogOut className="size-3.5" />
-            Sign out
+            Sign Out
           </button>
         </div>
       </div>

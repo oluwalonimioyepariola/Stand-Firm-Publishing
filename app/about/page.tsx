@@ -73,7 +73,7 @@ export default function AboutPage() {
 
             {/* Biography */}
             <div>
-              <p className="eyebrow-muted">The author</p>
+              <p className="eyebrow-muted">The Author</p>
 
               <div className="editorial mt-6">
                 <p>
@@ -133,7 +133,7 @@ export default function AboutPage() {
                 href="/books"
                 className="focus-brass group mt-5 inline-flex items-center gap-2 rounded-sm border-b border-line-brass pb-1 text-sm font-medium text-brass-300 transition-colors hover:border-brass-400 hover:text-brass-200"
               >
-                Browse the books
+                Browse the Books
                 <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             </li>
@@ -147,7 +147,7 @@ export default function AboutPage() {
                 href="/missions"
                 className="focus-brass group mt-5 inline-flex items-center gap-2 rounded-sm border-b border-line-brass pb-1 text-sm font-medium text-brass-300 transition-colors hover:border-brass-400 hover:text-brass-200"
               >
-                Read our mission
+                Read Our Mission
                 <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
             </li>

@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SignInForm } from "./SignInForm";
 
 export const metadata: Metadata = {
-  title: "Sign in",
+  title: "Sign In",
   description: "Sign in to your Stand Firm Publishing account.",
   robots: { index: false, follow: false },
 };

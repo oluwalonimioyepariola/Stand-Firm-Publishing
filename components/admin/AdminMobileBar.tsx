@@ -29,7 +29,7 @@ export function AdminMobileBar({ adminEmail }: { adminEmail: string | null }) {
         </SheetContent>
       </Sheet>
 
-      <Logo href="/admin" size="sm" showPublishing={false} />
+      <Logo href="/admin" size="sm" />
 
       <span className="eyebrow-muted ml-auto">Admin</span>
     </div>
