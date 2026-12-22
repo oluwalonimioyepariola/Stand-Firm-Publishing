@@ -1,18 +1,18 @@
 # Stand Firm Publishing — design system
 
-Editorial dark. The page is quiet; the book covers are the only loud thing on it.
+Midnight blue with sea blue surfaces, ivory headings and warm gold accents. The page is quiet; the book covers are the only loud thing on it.
 If a change makes the page louder, it is wrong.
 
 ## Hard rules
 
 - **No** gradient text, glowing shadows, twinkling stars, emoji as iconography,
   `text-transform: uppercase` on headings, or decorative background patterns.
-- **One** accent: brass. Use it for eyebrows, hairline accents, and a single
+- **One** accent: the gold of the cross (the `brass` scale). Use it for eyebrows, hairline accents, and a single
   primary action per view. Never for large fills or body text.
 - Serif (`font-serif` / `display-1..3`) for headings, book titles, and pull
   quotes. Sans (`font-sans`) for UI, body copy, labels, numbers.
 - Uppercase is allowed **only** in the `eyebrow` / `eyebrow-muted` utilities,
-  `Badge`, and table headers.
+  `Badge`, the publisher wordmark, and table headers.
 - Elevation comes from hairline borders (`border-line`), not drop shadows.
   `shadow-cover` / `shadow-cover-lift` are reserved for book covers.
 - Motion: 150–300ms, ease-out, ≤8px of travel. Nothing loops.

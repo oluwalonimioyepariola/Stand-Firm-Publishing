@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /**
  * The supplied logo has the words baked into the artwork, so the mark used here
  * is a circular crop of the illustration only (`public/logo-mark.png`) and the
- * name is set in type beside it. That keeps it legible at 24px and stops the
+ * name is set in type beside it. That keeps it legible at small sizes and stops the
  * lockup from reading "Stand Firm Publishing" twice.
  */
 export function LogoMark({
@@ -47,9 +47,9 @@ export function Logo({
   priority?: boolean;
 }) {
   const scale = {
-    sm: { mark: 26, name: "text-[0.9375rem]", sub: "text-[0.5rem]", gap: "gap-2.5" },
-    default: { mark: 32, name: "text-[1.0625rem]", sub: "text-[0.5625rem]", gap: "gap-3" },
-    lg: { mark: 42, name: "text-xl", sub: "text-[0.625rem]", gap: "gap-3.5" },
+    sm: { mark: 30, name: "text-[0.9375rem]", sub: "text-[0.5rem]", gap: "gap-2.5" },
+    default: { mark: 40, name: "text-[1.0625rem]", sub: "text-[0.5625rem]", gap: "gap-3" },
+    lg: { mark: 48, name: "text-xl", sub: "text-[0.625rem]", gap: "gap-3.5" },
   }[size];
 
   const content = (
@@ -62,7 +62,7 @@ export function Logo({
       <span className="flex flex-col leading-none">
         <span
           className={cn(
-            "font-serif font-medium tracking-[0.02em] text-[#f4f5f8]",
+            "font-sans font-extrabold tracking-tight text-paper-50 uppercase",
             scale.name,
           )}
         >
@@ -71,7 +71,7 @@ export function Logo({
         {showPublishing && (
           <span
             className={cn(
-              "mt-[0.24em] font-sans font-semibold tracking-[0.34em] text-fg-subtle uppercase",
+              "mt-[0.24em] font-sans font-semibold tracking-[0.34em] text-brass-300 uppercase",
               scale.sub,
             )}
           >

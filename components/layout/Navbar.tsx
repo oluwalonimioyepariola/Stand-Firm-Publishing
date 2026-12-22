@@ -61,8 +61,8 @@ export function Navbar() {
           : "border-b border-transparent bg-transparent",
       )}
     >
-      <div className="container-page flex h-16 items-center justify-between gap-6 md:h-[4.5rem]">
-        <Logo size="default" priority />
+      <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-6 md:h-[4.5rem]">
+        <Logo size="default" priority className="max-[360px]:gap-1.5 max-[360px]:[&>img]:size-8" />
 
         {/* Desktop nav */}
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
