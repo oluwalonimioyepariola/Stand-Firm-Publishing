@@ -115,7 +115,7 @@ export function BooksTable({ books }: { books: Book[] }) {
         description="Add the first book and it will appear on the storefront straight away."
         action={
           <Button variant="brass" asChild>
-            <Link href="/admin/books/new">Add a book</Link>
+            <Link href="/admin/books/new">Add a Book</Link>
           </Button>
         }
       />
@@ -199,7 +199,7 @@ export function BooksTable({ books }: { books: Book[] }) {
                 setCategory(ALL);
               }}
             >
-              Clear filters
+              Clear Filters
             </Button>
           }
         />
@@ -429,7 +429,7 @@ export function BooksTable({ books }: { books: Book[] }) {
             </Button>
             <Button variant="destructive" disabled={deleting} onClick={() => void confirmDelete()}>
               {deleting && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-              {deleting ? "Deleting…" : "Delete book"}
+              {deleting ? "Deleting…" : "Delete Book"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -444,7 +444,7 @@ function BookFlags({ book }: { book: Book }) {
     book.isFeatured && <Badge key="featured">Featured</Badge>,
     book.isNewRelease && (
       <Badge key="new" variant="info">
-        New release
+        New Release
       </Badge>
     ),
     book.heroPosition != null && (

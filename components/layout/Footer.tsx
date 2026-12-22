@@ -6,26 +6,26 @@ const COLUMNS: { heading: string; links: { href: string; label: string }[] }[] =
   {
     heading: "Catalogue",
     links: [
-      { href: "/books", label: "All books" },
-      { href: "/books/new-releases", label: "New releases" },
-      { href: "/books?category=Faith+%26+Devotion", label: "Faith & devotion" },
+      { href: "/books", label: "All Books" },
+      { href: "/books/new-releases", label: "New Releases" },
+      { href: "/books?category=Faith+%26+Devotion", label: "Faith & Devotion" },
       { href: "/books?category=Discipleship", label: "Discipleship" },
-      { href: "/books?category=Spiritual+Growth", label: "Spiritual growth" },
+      { href: "/books?category=Spiritual+Growth", label: "Spiritual Growth" },
     ],
   },
   {
     heading: "Publisher",
     links: [
-      { href: "/about", label: "About us" },
-      { href: "/about#author", label: "The author" },
+      { href: "/about", label: "About Us" },
+      { href: "/about#author", label: "The Author" },
       { href: "/missions", label: "Missions" },
     ],
   },
   {
     heading: "Help",
     links: [
-      { href: "/orders", label: "Track an order" },
-      { href: "/delivery", label: "Delivery & returns" },
+      { href: "/orders", label: "Track an Order" },
+      { href: "/delivery", label: "Delivery & Returns" },
       { href: "/contact", label: "Contact" },
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },

@@ -101,7 +101,7 @@ export default async function BookDetailPage({ params }: Props) {
             <SectionHeading
               eyebrow="Keep reading"
               title="Others in this vein"
-              action={{ href: "/books", label: "All books" }}
+              action={{ href: "/books", label: "All Books" }}
             />
             <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-4 lg:gap-y-12">
               {related.map((item) => (

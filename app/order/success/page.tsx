@@ -13,7 +13,7 @@ import { type OrderWithDetail, getConfirmationOrder, orderRef } from "@/lib/orde
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Order confirmed",
+  title: "Order Confirmed",
   description: "Thank you for your order from Stand Firm Publishing.",
   robots: { index: false, follow: false },
 };
@@ -64,8 +64,8 @@ export default async function OrderSuccessPage({
       />
 
       <PageHeader
-        eyebrow={order && order.totalAmount === 0 ? "Order confirmed" : "Payment received"}
-        title="Thank you"
+        eyebrow={order && order.totalAmount === 0 ? "Order Confirmed" : "Payment Received"}
+        title="Thank You"
         lede={
           order
             ? digital
@@ -158,15 +158,15 @@ export default async function OrderSuccessPage({
             <div className="mt-12 flex flex-wrap gap-3 border-t border-line pt-8">
               {order ? (
                 <Button asChild>
-                  <Link href={`/orders/${order.id}`}>View this order</Link>
+                  <Link href={`/orders/${order.id}`}>View This Order</Link>
                 </Button>
               ) : (
                 <Button asChild>
-                  <Link href="/orders">Go to my orders</Link>
+                  <Link href="/orders">Go to My Orders</Link>
                 </Button>
               )}
               <Button variant="outline" asChild>
-                <Link href="/books">Back to the catalogue</Link>
+                <Link href="/books">Back to the Catalogue</Link>
               </Button>
             </div>
 

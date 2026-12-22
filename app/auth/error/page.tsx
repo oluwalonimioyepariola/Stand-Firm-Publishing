@@ -44,13 +44,13 @@ export default async function AuthErrorPage({
 
   return (
     <div>
-      <AuthHeading eyebrow="Sign in" title={content.title} description={content.body} />
+      <AuthHeading eyebrow="Sign In" title={content.title} description={content.body} />
       <div className="flex flex-wrap gap-3">
         <Button asChild size="lg">
-          <Link href="/auth/signin">Try again</Link>
+          <Link href="/auth/signin">Try Again</Link>
         </Button>
         <Button variant="outline" size="lg" asChild>
-          <Link href="/contact">Contact us</Link>
+          <Link href="/contact">Contact Us</Link>
         </Button>
       </div>
     </div>

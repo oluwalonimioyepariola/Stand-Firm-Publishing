@@ -89,7 +89,7 @@ export default async function OrderDetailPage({
             className="focus-brass inline-flex items-center gap-2 rounded-sm text-[0.8125rem] text-fg-muted transition-colors hover:text-brass-300"
           >
             <ArrowLeft aria-hidden className="size-3.5" />
-            All orders
+            All Orders
           </Link>
 
           <div className="mt-6 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
@@ -276,10 +276,10 @@ export default async function OrderDetailPage({
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" asChild>
-                  <Link href="/contact">Contact us</Link>
+                  <Link href="/contact">Contact Us</Link>
                 </Button>
                 <Button variant="ghost" size="sm" asChild>
-                  <Link href="/delivery">Delivery &amp; returns</Link>
+                  <Link href="/delivery">Delivery &amp; Returns</Link>
                 </Button>
               </div>
             </section>

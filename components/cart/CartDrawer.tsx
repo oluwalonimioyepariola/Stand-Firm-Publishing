@@ -37,7 +37,7 @@ export function CartDrawer() {
       <SheetContent side="right" aria-describedby={undefined}>
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2.5">
-            Your basket
+            Your Basket
             {itemCount > 0 && (
               <span className="rounded-full bg-white/6 px-2 py-0.5 font-sans text-[0.6875rem] font-semibold tracking-[0.08em] text-fg-muted uppercase">
                 {itemCount} item{itemCount === 1 ? "" : "s"}
@@ -58,7 +58,7 @@ export function CartDrawer() {
               </p>
             </div>
             <Button variant="outline" onClick={() => setCartOpen(false)} asChild>
-              <Link href="/books">Browse the catalogue</Link>
+              <Link href="/books">Browse the Catalogue</Link>
             </Button>
           </div>
         ) : (
@@ -162,14 +162,14 @@ export function CartDrawer() {
               <p className="text-xs text-fg-subtle">
                 {hasPhysical
                   ? "Delivery calculated at checkout."
-                  : "Ebooks are emailed as soon as payment clears."}
+                  : "We’ll email your download link after checkout."}
               </p>
               <div className="flex flex-col gap-2">
                 <Button size="lg" onClick={checkout}>
                   Checkout
                 </Button>
                 <Button variant="ghost" size="sm" onClick={() => setCartOpen(false)}>
-                  Continue browsing
+                  Continue Browsing
                 </Button>
               </div>
             </SheetFooter>

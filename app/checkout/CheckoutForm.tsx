@@ -302,10 +302,10 @@ export function CheckoutForm({
           action={
             <>
               <Button asChild>
-                <Link href="/books">Browse the catalogue</Link>
+                <Link href="/books">Browse the Catalogue</Link>
               </Button>
               <Button variant="outline" asChild>
-                <Link href="/books/new-releases">New releases</Link>
+                <Link href="/books/new-releases">New Releases</Link>
               </Button>
             </>
           }
@@ -316,7 +316,7 @@ export function CheckoutForm({
 
   /* ── Form ──────────────────────────────────────────────────────────── */
 
-  const payLabel = free ? "Complete order" : `Pay ${formatPrice(subtotal)}`;
+  const payLabel = free ? "Complete Order" : `Pay ${formatPrice(subtotal)}`;
 
   return (
     <div className="container-page pt-8 pb-20 md:pt-10 md:pb-24">
@@ -584,7 +584,7 @@ export function CheckoutForm({
                 href="/delivery"
                 className="focus-brass rounded-sm text-brass-300 underline underline-offset-4 hover:text-brass-200"
               >
-                Delivery &amp; returns
+                Delivery &amp; Returns
               </Link>
               <span aria-hidden className="mx-2 text-fg-subtle/60">
                 ·

@@ -270,7 +270,7 @@ export function Purchase({
                     aria-pressed={price === amount}
                     onClick={() => setGift(String(amount))}
                   >
-                    {amount ? formatPrice(amount) : "No gift"}
+                    {amount ? formatPrice(amount) : "No Gift"}
                   </Button>
                 ))}
               </div>
@@ -320,8 +320,8 @@ export function Purchase({
           )}
           <Button className="w-full" onClick={alreadyAdded ? viewCart : submit}>
             {alreadyAdded
-              ? "View basket"
-              : "Add to basket · " +
+              ? "View Basket"
+              : "Add to Basket · " +
                 (price ? formatPrice(price * quantity) : "Free")}
           </Button>
         </DialogContent>

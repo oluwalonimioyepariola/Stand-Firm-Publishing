@@ -19,7 +19,7 @@ export function SignOutButton() {
       disabled={pending}
     >
       <LogOut aria-hidden />
-      {pending ? "Signing out…" : "Sign out"}
+      {pending ? "Signing out…" : "Sign Out"}
     </Button>
   );
 }

@@ -27,7 +27,7 @@ export default function PrivacyPage() {
     <>
       <PageHeader
         eyebrow="Legal"
-        title="Privacy notice"
+        title="Privacy Notice"
         lede="We hold as little about you as an order needs, we do not sell it, and we do not track you around the internet."
       >
         <div className="max-w-[30rem]">

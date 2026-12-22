@@ -32,7 +32,7 @@ export function ResetPasswordForm() {
           description="Reset links expire after an hour and can only be used once."
         />
         <Button asChild size="lg">
-          <Link href="/auth/forgot-password">Request a new link</Link>
+          <Link href="/auth/forgot-password">Request a New Link</Link>
         </Button>
       </div>
     );
@@ -71,7 +71,7 @@ export function ResetPasswordForm() {
     <div>
       <AuthHeading
         eyebrow="Password reset"
-        title="Choose a new password"
+        title="Choose a New Password"
         description={`Setting a new password for ${email}.`}
       />
 
@@ -115,7 +115,7 @@ export function ResetPasswordForm() {
 
         <Button type="submit" size="lg" className="w-full" disabled={loading}>
           {loading && <Loader2 className="size-4 animate-spin" />}
-          {loading ? "Saving…" : "Save new password"}
+          {loading ? "Saving…" : "Save New Password"}
         </Button>
       </form>
     </div>

@@ -56,10 +56,10 @@ export function ForgotPasswordForm() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button variant="outline" asChild>
-            <Link href="/auth/signin">Back to sign in</Link>
+            <Link href="/auth/signin">Back to Sign In</Link>
           </Button>
           <Button variant="ghost" onClick={() => setSent(false)}>
-            Use a different email
+            Use a Different Email
           </Button>
         </div>
       </div>
@@ -94,17 +94,17 @@ export function ForgotPasswordForm() {
 
         <Button type="submit" size="lg" className="w-full" disabled={loading}>
           {loading && <Loader2 className="size-4 animate-spin" />}
-          {loading ? "Sending…" : "Send reset link"}
+          {loading ? "Sending…" : "Send Reset Link"}
         </Button>
       </form>
 
       <p className="mt-7 text-sm text-fg-muted">
-        Remembered it?{" "}
+        Remember your password?{" "}
         <Link
           href="/auth/signin"
           className="focus-brass rounded-sm text-brass-300 underline decoration-line-brass underline-offset-4 hover:text-brass-200"
         >
-          Sign in
+          Sign In
         </Link>
       </p>
     </div>

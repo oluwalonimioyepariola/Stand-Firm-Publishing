@@ -254,7 +254,7 @@ export function OrdersTable({ orders }: { orders: AdminOrderRow[] }) {
 
         {filtering && (
           <Button variant="ghost" size="sm" onClick={clearFilters}>
-            Clear filters
+            Clear Filters
           </Button>
         )}
       </div>
@@ -265,7 +265,7 @@ export function OrdersTable({ orders }: { orders: AdminOrderRow[] }) {
           description="Widen the status, format or date range, or clear the search."
           action={
             <Button variant="outline" onClick={clearFilters}>
-              Clear filters
+              Clear Filters
             </Button>
           }
         />

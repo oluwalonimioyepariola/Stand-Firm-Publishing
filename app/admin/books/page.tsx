@@ -27,7 +27,7 @@ export default async function AdminBooksPage() {
         }
         action={
           <Button variant="brass" asChild>
-            <Link href="/admin/books/new">Add a book</Link>
+            <Link href="/admin/books/new">Add a Book</Link>
           </Button>
         }
       />

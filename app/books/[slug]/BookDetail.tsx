@@ -105,7 +105,7 @@ export function BookDetail({ book }: { book: Book }) {
           {book.longDescription && (
             <div className={s.more}>
               <details>
-                <summary>About this book</summary>
+                <summary>About This Book</summary>
                 {book.longDescription.split(/\n+/).map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}

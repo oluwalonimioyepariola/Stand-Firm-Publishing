@@ -96,12 +96,12 @@ export function SignUpForm() {
   return (
     <div>
       <AuthHeading
-        eyebrow="Create an account"
-        title="Set up your account"
-        description="It takes a moment, and keeps your orders and ebook downloads together."
+        eyebrow="Create an Account"
+        title="Set Up Your Account"
+        description="Keep your orders and ebook downloads together in one place."
       />
 
-      <GoogleButton callbackUrl={callbackUrl} label="Sign up with Google" />
+      <GoogleButton callbackUrl={callbackUrl} label="Sign Up with Google" />
       <AuthDivider />
 
       <form onSubmit={onSubmit} noValidate className="space-y-5">
@@ -188,7 +188,7 @@ export function SignUpForm() {
 
         <Button type="submit" size="lg" className="w-full" disabled={loading}>
           {loading ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
-          {loading ? "Creating account…" : "Create account"}
+          {loading ? "Creating account…" : "Create Account"}
         </Button>
 
         <p className="text-xs leading-relaxed text-fg-subtle">
@@ -210,7 +210,7 @@ export function SignUpForm() {
           href={`/auth/signin${callbackUrl !== "/" ? `?callbackUrl=${encodeURIComponent(callbackUrl)}` : ""}`}
           className="focus-brass rounded-sm text-brass-300 underline decoration-line-brass underline-offset-4 transition-colors hover:text-brass-200"
         >
-          Sign in
+          Sign In
         </Link>
       </p>
     </div>

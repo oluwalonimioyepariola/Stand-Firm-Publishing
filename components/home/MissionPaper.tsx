@@ -37,7 +37,7 @@ export function MissionPaper() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Button variant="paper" size="lg" asChild className="bg-[#14161d] text-paper-50 hover:bg-[#292c36]">
                 <Link href="/missions">
-                  Read our mission
+                  Read Our Mission
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -47,7 +47,7 @@ export function MissionPaper() {
                 asChild
                 className="border-[#14161d]/20 text-[#14161d] hover:border-[#14161d]/40 hover:bg-[#14161d]/5"
               >
-                <Link href="/about">About the author</Link>
+                <Link href="/about">About the Author</Link>
               </Button>
             </div>
           </div>

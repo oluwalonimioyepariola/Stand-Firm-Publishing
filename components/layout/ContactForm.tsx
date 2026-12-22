@@ -127,7 +127,7 @@ export function ContactForm() {
             setErrors({});
           }}
         >
-          Send another message
+          Send Another Message
         </Button>
       </div>
     );
@@ -232,7 +232,7 @@ export function ContactForm() {
             </>
           ) : (
             <>
-              Send message
+              Send Message
               <Send className="size-4" />
             </>
           )}

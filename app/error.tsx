@@ -32,10 +32,10 @@ export default function Error({
       <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
         <Button size="lg" onClick={reset}>
           <RotateCcw className="size-4" />
-          Try again
+          Try Again
         </Button>
         <Button variant="outline" size="lg" asChild>
-          <Link href="/">Back to home</Link>
+          <Link href="/">Back to Home</Link>
         </Button>
       </div>
 
@@ -45,7 +45,7 @@ export default function Error({
           href="/contact"
           className="focus-brass rounded-sm text-fg-muted underline underline-offset-4 hover:text-fg"
         >
-          Contact us
+          Contact Us
         </Link>
         {error.digest ? (
           <>

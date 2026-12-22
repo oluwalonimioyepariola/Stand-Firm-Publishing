@@ -49,8 +49,8 @@ export default async function AccountPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Your account"
-        title={name ?? "Your account"}
+        eyebrow="Your Account"
+        title={name ?? "Your Account"}
         lede="Your orders, your details, and the way out. Nothing here is public."
       />
 
@@ -110,7 +110,7 @@ export default async function AccountPage() {
                   href="/orders"
                   className="focus-brass inline-flex items-center gap-1.5 rounded-sm text-[0.8125rem] font-medium text-brass-300 transition-colors hover:text-brass-200"
                 >
-                  All orders
+                  All Orders
                   <ArrowRight aria-hidden className="size-3.5" />
                 </Link>
               </div>
@@ -122,7 +122,7 @@ export default async function AccountPage() {
                     available as a paperback or an ebook.
                   </p>
                   <Button className="mt-5" asChild>
-                    <Link href="/books">Browse the catalogue</Link>
+                    <Link href="/books">Browse the Catalogue</Link>
                   </Button>
                 </div>
               ) : (
@@ -207,7 +207,7 @@ export default async function AccountPage() {
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" asChild>
-                  <Link href="/contact">Contact us</Link>
+                  <Link href="/contact">Contact Us</Link>
                 </Button>
                 <Button variant="ghost" size="sm" asChild>
                   <Link href="/privacy">Privacy</Link>

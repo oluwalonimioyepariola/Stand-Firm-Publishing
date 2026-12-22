@@ -35,7 +35,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/books", label: "Books" },
-  { href: "/books/new-releases", label: "New releases" },
+  { href: "/books/new-releases", label: "New Releases" },
   { href: "/missions", label: "Missions" },
   { href: "/about", label: "About" },
 ];
@@ -155,7 +155,7 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
                 <DropdownMenuItem asChild>
                   <Link href="/orders">
                     <Package />
-                    My orders
+                    My Orders
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -168,7 +168,7 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
                   <DropdownMenuItem asChild>
                     <Link href="/admin">
                       <LayoutDashboard />
-                      Admin dashboard
+                      Admin Dashboard
                     </Link>
                   </DropdownMenuItem>
                 )}
@@ -178,14 +178,14 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
                   onSelect={() => signOut()}
                 >
                   <LogOut />
-                  Sign out
+                  Sign Out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
               <Button variant="ghost" size="sm" asChild>
-                <Link href="/auth/signin">Sign in</Link>
+                <Link href="/auth/signin">Sign In</Link>
               </Button>
               <Button
                 size="sm"
@@ -196,7 +196,7 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
                     "h-10 border-[#efc57999] bg-linear-to-b from-[#17243b] to-[#0b1729] px-4 text-[#efc579] hover:brightness-125",
                 )}
               >
-                <Link href="/auth/signup">Create account</Link>
+                <Link href="/auth/signup">Create Account</Link>
               </Button>
             </div>
           )}
@@ -238,13 +238,13 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
                   <>
                     <SheetClose asChild>
                       <Button variant="outline" className="w-full" asChild>
-                        <Link href="/orders">My orders</Link>
+                        <Link href="/orders">My Orders</Link>
                       </Button>
                     </SheetClose>
                     {session.user.isAdmin && (
                       <SheetClose asChild>
                         <Button variant="ghost" className="w-full" asChild>
-                          <Link href="/admin">Admin dashboard</Link>
+                          <Link href="/admin">Admin Dashboard</Link>
                         </Button>
                       </SheetClose>
                     )}
@@ -253,19 +253,19 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
                       className="w-full"
                       onClick={() => signOut()}
                     >
-                      Sign out
+                      Sign Out
                     </Button>
                   </>
                 ) : (
                   <>
                     <SheetClose asChild>
                       <Button className="w-full" asChild>
-                        <Link href="/auth/signup">Create account</Link>
+                        <Link href="/auth/signup">Create Account</Link>
                       </Button>
                     </SheetClose>
                     <SheetClose asChild>
                       <Button variant="outline" className="w-full" asChild>
-                        <Link href="/auth/signin">Sign in</Link>
+                        <Link href="/auth/signin">Sign In</Link>
                       </Button>
                     </SheetClose>
                   </>

@@ -52,13 +52,13 @@ export function Hero({ books }: { books: Book[] }) {
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Button size="lg" asChild>
               <Link href="/books">
-                Browse the catalogue
+                Browse the Catalogue
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
             {lead && (
               <Button variant="outline" size="lg" asChild>
-                <Link href={`/books/${lead.slug}`}>Read the latest release</Link>
+                <Link href={`/books/${lead.slug}`}>Read the Latest Release</Link>
               </Button>
             )}
           </div>

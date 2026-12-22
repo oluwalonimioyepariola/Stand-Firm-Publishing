@@ -67,7 +67,7 @@ export function SignInForm() {
     <div>
       <AuthHeading
         eyebrow="Welcome back"
-        title="Sign in"
+        title="Sign In"
         description="Your orders, delivery details and ebook downloads live here."
       />
 
@@ -117,7 +117,7 @@ export function SignInForm() {
               href="/auth/forgot-password"
               className="focus-brass rounded-sm text-[0.8125rem] text-brass-300 transition-colors hover:text-brass-200"
             >
-              Forgot password?
+              Forgot Password?
             </Link>
           </div>
           <PasswordInput
@@ -143,7 +143,7 @@ export function SignInForm() {
 
         <Button type="submit" size="lg" className="w-full" disabled={loading}>
           {loading && <Loader2 className="size-4 animate-spin" />}
-          {loading ? "Signing in…" : "Sign in"}
+          {loading ? "Signing in…" : "Sign In"}
         </Button>
       </form>
 
@@ -153,7 +153,7 @@ export function SignInForm() {
           href={`/auth/signup${callbackUrl !== "/" ? `?callbackUrl=${encodeURIComponent(callbackUrl)}` : ""}`}
           className="focus-brass rounded-sm text-brass-300 underline decoration-line-brass underline-offset-4 transition-colors hover:text-brass-200"
         >
-          Create an account
+          Create an Account
         </Link>
       </p>
     </div>

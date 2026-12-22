@@ -98,7 +98,7 @@ export function CatalogueView({
     <>
       <PageHeader
         eyebrow="The catalogue"
-        title="Every title in print"
+        title="Every Title in Print"
         lede="Faith-building books by Andrew D. Umoren — short enough to finish, weighty enough to return to. Filter by subject, search for a title, or sort by price."
       >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -107,7 +107,7 @@ export function CatalogueView({
           </p>
           {filtered ? (
             <Button variant="ghost" size="sm" onClick={clearFilters}>
-              Clear filters
+              Clear Filters
             </Button>
           ) : null}
         </div>
@@ -134,7 +134,7 @@ export function CatalogueView({
             description={describeMiss(filters.category, trimmed)}
             action={
               <Button variant="outline" onClick={clearFilters}>
-                Clear filters
+                Clear Filters
               </Button>
             }
           />

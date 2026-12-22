@@ -36,7 +36,7 @@ export default function MissionsPage() {
     <>
       <PageHeader
         eyebrow="Why we exist"
-        title="Our mission"
+        title="Our Mission"
         lede="To put biblical truth and practical wisdom into the hands of ordinary believers — so that when a hard season comes, they are not moved by it."
       />
 
@@ -114,7 +114,7 @@ export default function MissionsPage() {
             </div>
             <Button size="lg" asChild>
               <Link href="/books">
-                Browse the catalogue
+                Browse the Catalogue
                 <ArrowRight className="size-4" />
               </Link>
             </Button>

@@ -15,7 +15,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             className="focus-brass hidden items-center gap-2 rounded-sm text-sm text-fg-muted transition-colors hover:text-fg sm:inline-flex"
           >
             <ArrowLeft className="size-3.5" />
-            Back to the catalogue
+            Back to the Catalogue
           </Link>
         </div>
 

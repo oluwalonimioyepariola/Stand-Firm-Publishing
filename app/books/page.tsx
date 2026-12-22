@@ -33,7 +33,7 @@ export default async function BooksPage({
       <>
         <PageHeader
           eyebrow="The catalogue"
-          title="Every title in print"
+          title="Every Title in Print"
           lede="Faith-building books by Andrew D. Umoren — short enough to finish, weighty enough to return to."
         />
         <div className="container-page section-tight">
@@ -42,7 +42,7 @@ export default async function BooksPage({
             description="No titles are listed just yet. Books appear here as soon as they go to print — please check back shortly."
             action={
               <Button variant="outline" asChild>
-                <Link href="/about">About the publisher</Link>
+                <Link href="/about">About the Publisher</Link>
               </Button>
             }
           />

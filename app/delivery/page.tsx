@@ -16,7 +16,7 @@ export default function DeliveryPage() {
     <>
       <PageHeader
         eyebrow="Help"
-        title="Delivery & returns"
+        title="Delivery & Returns"
         lede="We are a small press posting real parcels. Here is what happens after you order, and what to do if something arrives wrong."
       >
         <p className="text-xs text-fg-subtle">
