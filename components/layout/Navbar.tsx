@@ -4,7 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { LogOut, Menu, Package, ShoppingBag, LayoutDashboard, User as UserIcon } from "lucide-react";
+import {
+  LogOut,
+  Menu,
+  Package,
+  ShoppingBag,
+  LayoutDashboard,
+  User as UserIcon,
+} from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
@@ -16,7 +23,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { useCart } from "@/components/cart/CartProvider";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +40,7 @@ const NAV = [
   { href: "/about", label: "About" },
 ];
 
-export function Navbar() {
+export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
   const pathname = usePathname() || "/";
   const { data: session } = useSession();
   const { itemCount, setCartOpen } = useCart();
@@ -43,29 +55,64 @@ export function Navbar() {
   }, []);
 
   const isActive = (href: string) =>
-    href === "/" || href === "/books" ? pathname === href : pathname.startsWith(href);
+    bookPage && href === "/books"
+      ? true
+      : href === "/" || href === "/books"
+        ? pathname === href
+        : pathname.startsWith(href);
 
   const initials =
     session?.user?.name
       ?.split(" ")
       .map((n) => n[0])
       .slice(0, 2)
-      .join("") || session?.user?.email?.[0]?.toUpperCase() || "?";
+      .join("") ||
+    session?.user?.email?.[0]?.toUpperCase() ||
+    "?";
 
   return (
     <header
       className={cn(
         "sticky top-0 z-40 w-full transition-colors duration-300",
-        scrolled
-          ? "border-b border-line bg-ink-900/88 backdrop-blur-xl supports-[backdrop-filter]:bg-ink-900/72"
-          : "border-b border-transparent bg-transparent",
+        bookPage
+          ? "relative border-b border-[#a6c6ed30] bg-[#040e20]"
+          : scrolled
+            ? "border-b border-line bg-ink-900/88 backdrop-blur-xl supports-[backdrop-filter]:bg-ink-900/72"
+            : "border-b border-transparent bg-transparent",
       )}
     >
-      <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-6 md:h-[4.5rem]">
-        <Logo size="default" priority className="max-[360px]:gap-1.5 max-[360px]:[&>img]:size-8" />
+      <div
+        className={
+          bookPage
+            ? "mx-auto flex w-[89%] max-w-[1180px] min-h-[70px] min-[761px]:min-h-[86px] items-center justify-between gap-2"
+            : "container-page flex h-16 items-center justify-between gap-2 sm:gap-6 md:h-[4.5rem]"
+        }
+      >
+        {bookPage ? (
+          <Link
+            href="/"
+            aria-label="Stand Firm Publishing — home"
+            className="flex shrink-0 items-center gap-[7px] mix-blend-screen max-[760px]:[zoom:.84] max-[360px]:[zoom:.7]"
+          >
+            <span className="h-[51px] w-[82px] bg-[url(/book-logo.webp)] bg-size-[82px] bg-position-[center_-1px] bg-no-repeat" />
+            <span className="h-[50px] w-[123px] bg-[url(/book-logo.webp)] bg-size-[150px] bg-position-[center_-93px] bg-no-repeat" />
+          </Link>
+        ) : (
+          <Logo
+            size="default"
+            priority
+            className="max-[360px]:gap-1.5 max-[360px]:[&>img]:size-8"
+          />
+        )}
 
         {/* Desktop nav */}
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        <nav
+          aria-label="Main"
+          className={cn(
+            "hidden items-center gap-1 lg:flex",
+            bookPage && "lg:gap-0 xl:gap-2",
+          )}
+        >
           {NAV.map((item) => (
             <Link
               key={item.href}
@@ -73,11 +120,17 @@ export function Navbar() {
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
                 "focus-brass relative rounded-md px-3.5 py-2 text-[0.875rem] font-medium transition-colors duration-150",
-                isActive(item.href) ? "text-fg" : "text-fg-muted hover:text-fg",
+                bookPage
+                  ? isActive(item.href)
+                    ? "text-[#efc579]"
+                    : "text-[#d3dce9] hover:text-[#efc579]"
+                  : isActive(item.href)
+                    ? "text-fg"
+                    : "text-fg-muted hover:text-fg",
               )}
             >
               {item.label}
-              {isActive(item.href) && (
+              {!bookPage && isActive(item.href) && (
                 <span className="absolute inset-x-3.5 -bottom-px h-px bg-brass-400" />
               )}
             </Link>
@@ -138,7 +191,10 @@ export function Navbar() {
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onSelect={() => signOut()}>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onSelect={() => signOut()}
+                >
                   <LogOut />
                   Sign out
                 </DropdownMenuItem>
@@ -149,7 +205,15 @@ export function Navbar() {
               <Button variant="ghost" size="sm" asChild>
                 <Link href="/auth/signin">Sign in</Link>
               </Button>
-              <Button size="sm" asChild className="hidden lg:inline-flex">
+              <Button
+                size="sm"
+                asChild
+                className={cn(
+                  "hidden lg:inline-flex",
+                  bookPage &&
+                    "h-10 border-[#efc57999] bg-linear-to-b from-[#17243b] to-[#0b1729] px-4 text-[#efc579] hover:brightness-125",
+                )}
+              >
                 <Link href="/auth/signup">Create account</Link>
               </Button>
             </div>
@@ -202,7 +266,11 @@ export function Navbar() {
                         </Button>
                       </SheetClose>
                     )}
-                    <Button variant="ghost" className="w-full" onClick={() => signOut()}>
+                    <Button
+                      variant="ghost"
+                      className="w-full"
+                      onClick={() => signOut()}
+                    >
                       Sign out
                     </Button>
                   </>

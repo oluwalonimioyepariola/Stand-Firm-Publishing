@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
 
 import { getBookBySlug, getRelatedBooks } from "@/lib/queries";
 import { OG_IMAGES, SITE, absoluteUrl } from "@/lib/site";
@@ -95,27 +93,7 @@ export default async function BookDetailPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <nav aria-label="Breadcrumb" className="border-b border-line">
-        <ol className="container-page flex items-center gap-2 py-3.5 text-[0.8125rem] text-fg-subtle">
-          <li>
-            <Link href="/" className="focus-brass rounded-sm transition-colors hover:text-fg">
-              Home
-            </Link>
-          </li>
-          <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />
-          <li>
-            <Link href="/books" className="focus-brass rounded-sm transition-colors hover:text-fg">
-              Books
-            </Link>
-          </li>
-          <ChevronRight aria-hidden="true" className="size-3.5 shrink-0" />
-          <li className="truncate text-fg-muted" aria-current="page">
-            {book.title}
-          </li>
-        </ol>
-      </nav>
-
-      <BookDetail book={book} />
+      <BookDetail key={book.id} book={book} />
 
       {related.length > 0 && (
         <section className="section border-t border-line">
