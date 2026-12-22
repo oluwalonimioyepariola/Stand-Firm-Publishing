@@ -31,7 +31,7 @@ export const SITE = {
     "Biblical truth, practical wisdom, eternal impact. Faith-building books by Andrew D. Umoren, published to help believers stand unshaken.",
   author: "Andrew D. Umoren",
   locale: "en_GB",
-  themeColor: "#0a0e17",
+  themeColor: "#000c2b",
   ogImage: "/og.png",
   ogImageSquare: "/og-square.png",
 } as const;
@@ -53,7 +53,7 @@ export const OG_IMAGES = [
     url: SITE.ogImageSquare,
     width: 1200,
     height: 1200,
-    alt: `${SITE.name} — ${SITE.tagline}`,
+    alt: "Stand Firm Publishing — a child above a glowing cross amid breaking waves",
     type: "image/png",
   },
 ];

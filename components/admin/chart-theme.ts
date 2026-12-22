@@ -10,23 +10,23 @@
  */
 export const CHART = {
   /** --brass-400 — the single accent, used for the primary series. */
-  brass: "#cdae62",
+  brass: "#ffbb48",
   /** --brass-200 — the rolling-average line, one step lighter. */
-  brassLight: "#ecdcae",
+  brassLight: "#ffedbf",
   /** --brass-600 */
-  brassDeep: "#8d6f2c",
+  brassDeep: "#ae6716",
   /** --fg */
-  fg: "#e8eaf1",
+  fg: "#ecf4ff",
   /** --fg-muted */
-  fgMuted: "#9ba3b4",
+  fgMuted: "#b1c9e4",
   /** --fg-subtle */
-  fgSubtle: "#6b7383",
+  fgSubtle: "#91adce",
   /** --ink-800 — tooltip and donut-gap surface. */
-  surface: "#111725",
+  surface: "#0b2248",
   /** --ink-750 */
-  surfaceRaised: "#161d2c",
+  surfaceRaised: "#102e56",
   /** --ink-600 */
-  neutral: "#2a3446",
+  neutral: "#295682",
   /** --line, flattened for SVG stroke attributes. */
   line: "rgba(255,255,255,0.07)",
   /** --line-strong */

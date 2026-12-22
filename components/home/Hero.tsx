@@ -25,7 +25,7 @@ export function Hero({ books }: { books: Book[] }) {
         className="pointer-events-none absolute -top-40 -right-40 h-[38rem] w-[38rem] rounded-full opacity-[0.5]"
         style={{
           background:
-            "radial-gradient(circle, rgb(255 255 255 / 5%) 0%, rgb(255 255 255 / 1.5%) 45%, transparent 70%)",
+            "radial-gradient(circle, var(--ink-700) 0%, var(--ink-800) 45%, transparent 70%)",
         }}
       />
 

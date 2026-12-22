@@ -3,7 +3,7 @@
 
 /* ══════════════════════════════════════════════════════════════════════
    STAND FIRM PUBLISHING — DESIGN SYSTEM
-   Editorial dark. Ink navy page, one brass accent, real typographic
+   Editorial dark. Midnight blue, sea blue surfaces and golden brass, real typographic
    hierarchy. No glows, no gradient text, no decorative motion.
    The book covers are the only loud thing on the page.
    ══════════════════════════════════════════════════════════════════════ */
@@ -11,37 +11,37 @@
 @layer base {
   :root {
     /* ─── Ink (page + surfaces) ───────────────────────────────── */
-    --ink-950: #06080e;
-    --ink-900: #0a0e17;
-    --ink-850: #0d121c;
-    --ink-800: #111725;
-    --ink-750: #161d2c;
-    --ink-700: #1c2434;
-    --ink-600: #2a3446;
+    --ink-950: #00071a;
+    --ink-900: #000c2b;
+    --ink-850: #06193a;
+    --ink-800: #0b2248;
+    --ink-750: #102e56;
+    --ink-700: #17416e;
+    --ink-600: #295682;
 
     /* ─── Paper (rare inverted sections) ──────────────────────── */
-    --paper-50: #f7f5f0;
-    --paper-100: #efece4;
-    --paper-200: #e2ded2;
+    --paper-50: #fff8e9;
+    --paper-100: #f6ebd6;
+    --paper-200: #e8d8b9;
     --paper-ink: #14161d;
 
     /* ─── Brass (the single accent) ───────────────────────────── */
-    --brass-200: #ecdcae;
-    --brass-300: #dfc789;
-    --brass-400: #cdae62;
-    --brass-500: #b3903f;
-    --brass-600: #8d6f2c;
-    --brass-700: #64501f;
+    --brass-200: #ffedbf;
+    --brass-300: #ffda88;
+    --brass-400: #ffbb48;
+    --brass-500: #e89a23;
+    --brass-600: #ae6716;
+    --brass-700: #78420c;
 
     /* ─── Foreground ──────────────────────────────────────────── */
-    --fg: #e8eaf1;
-    --fg-muted: #9ba3b4;
-    --fg-subtle: #6b7383;
+    --fg: #ecf4ff;
+    --fg-muted: #b1c9e4;
+    --fg-subtle: #91adce;
 
     /* ─── Hairlines ───────────────────────────────────────────── */
     --line: rgb(255 255 255 / 7%);
     --line-strong: rgb(255 255 255 / 13%);
-    --line-brass: rgb(179 144 63 / 32%);
+    --line-brass: rgb(255 187 72 / 32%);
 
     /* ─── Status ──────────────────────────────────────────────── */
     --ok: #4ba97a;
@@ -108,7 +108,7 @@
     font-weight: 500;
     line-height: 1.12;
     letter-spacing: -0.015em;
-    color: #f4f5f8;
+    color: #fff6e3;
     text-wrap: balance;
   }
 
@@ -123,7 +123,7 @@
   }
 
   ::selection {
-    background: rgb(179 144 63 / 30%);
+    background: rgb(255 187 72 / 30%);
     color: #fff;
   }
 
@@ -141,7 +141,7 @@
     border: 3px solid var(--ink-950);
     border-radius: 999px;
   }
-  ::-webkit-scrollbar-thumb:hover { background: #38445a; }
+  ::-webkit-scrollbar-thumb:hover { background: #396791; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -331,7 +331,7 @@
 }
 
 @utility editorial {
-  color: #d6dae4;
+  color: #d7e7fa;
   font-size: 1.0625rem;
   line-height: 1.75;
 
