@@ -77,8 +77,8 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
         bookPage
           ? "relative border-b border-[#a6c6ed30] bg-[#040e20]"
           : scrolled
-            ? "border-b border-line bg-ink-900/88 backdrop-blur-xl supports-[backdrop-filter]:bg-ink-900/72"
-            : "border-b border-transparent bg-transparent",
+            ? "border-b border-line bg-ink-900"
+            : "border-b border-transparent bg-ink-900",
       )}
     >
       <div
@@ -88,30 +88,12 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
             : "container-page flex h-16 items-center justify-between gap-2 sm:gap-6 md:h-[4.5rem]"
         }
       >
-        {bookPage ? (
-          <Link
-            href="/"
-            aria-label="Stand Firm Publishing — home"
-            className="flex shrink-0 items-center gap-[7px] mix-blend-lighten [filter:brightness(.91)_contrast(1.18)] max-[760px]:[zoom:.84] max-[360px]:[zoom:.7]"
-          >
-            <span className="h-[51px] w-[82px] bg-[url(/book-logo.webp)] bg-size-[82px] bg-position-[center_-1px] bg-no-repeat" />
-            <span className="h-[50px] w-[123px] bg-[url(/book-logo.webp)] bg-size-[150px] bg-position-[center_-93px] bg-no-repeat" />
-          </Link>
-        ) : (
-          <Logo
-            size="default"
-            priority
-            className="max-[360px]:gap-1.5 max-[360px]:[&>img]:size-8"
-          />
-        )}
+        <Logo />
 
         {/* Desktop nav */}
         <nav
           aria-label="Main"
-          className={cn(
-            "hidden items-center gap-1 lg:flex",
-            bookPage && "lg:gap-0 xl:gap-2",
-          )}
+          className="hidden items-center lg:flex xl:gap-2"
         >
           {NAV.map((item) => (
             <Link

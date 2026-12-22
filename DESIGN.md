@@ -45,7 +45,7 @@ secondary, ghost, destructive, link, paper; sizes sm/default/lg/xl/icon),
 
 Domain components: `components/books/BookCover` (typographic jacket fallback +
 `hasRealCover`), `components/books/BookCard`, `components/home/SectionHeading`,
-`components/brand/Logo` + `LogoMark`.
+`components/brand/Logo` (shared illustration and wordmark from `public/book-logo.webp`).
 
 ## Layout
 
