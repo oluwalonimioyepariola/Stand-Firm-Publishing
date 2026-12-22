@@ -92,7 +92,7 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
           <Link
             href="/"
             aria-label="Stand Firm Publishing — home"
-            className="flex shrink-0 items-center gap-[7px] mix-blend-screen max-[760px]:[zoom:.84] max-[360px]:[zoom:.7]"
+            className="flex shrink-0 items-center gap-[7px] mix-blend-lighten [filter:brightness(.91)_contrast(1.18)] max-[760px]:[zoom:.84] max-[360px]:[zoom:.7]"
           >
             <span className="h-[51px] w-[82px] bg-[url(/book-logo.webp)] bg-size-[82px] bg-position-[center_-1px] bg-no-repeat" />
             <span className="h-[50px] w-[123px] bg-[url(/book-logo.webp)] bg-size-[150px] bg-position-[center_-93px] bg-no-repeat" />
