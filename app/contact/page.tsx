@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const USES: { title: string; body: string }[] = [
   {
     title: "Orders and delivery",
-    body: "Anything about a paperback in the post or an ebook download. Include your order number.",
+    body: "For paperback orders, use the contact details in your Mixam confirmation email.",
   },
   {
     title: "Bulk and wholesale",
@@ -79,7 +79,7 @@ export default function ContactPage() {
                 </dl>
 
                 <p className="mt-6 text-[0.8125rem] leading-relaxed text-fg-subtle">
-                  Returns, postage and damaged items are covered in{" "}
+                  For help with an order, see{" "}
                   <Link
                     href="/delivery"
                     className="focus-brass rounded-sm text-brass-300 underline underline-offset-4 hover:text-brass-200"

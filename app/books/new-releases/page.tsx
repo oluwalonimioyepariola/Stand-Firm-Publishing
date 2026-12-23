@@ -1,3 +1,4 @@
+import { isPrintLink } from "@/lib/printlink";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { Book } from "@prisma/client";
@@ -9,7 +10,7 @@ import { SectionHeading } from "@/components/home/SectionHeading";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { getAllBooks, getNewReleases } from "@/lib/queries";
-import { formatDate, formatPrice } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/books/new-releases" },
@@ -38,7 +39,7 @@ export default async function NewReleasesPage() {
       <PageHeader
         eyebrow="New Releases"
         title="Just Published"
-        lede="The most recent titles from Stand Firm Publishing, newest first. Every book is printed as a paperback, and most are prepared as an ebook too."
+        lede="The most recent titles from Stand Firm Publishing, newest first."
       >
         {newest ? (
           <p className="text-[0.8125rem] text-fg-subtle tnum">
@@ -140,11 +141,11 @@ function NewestSpread({ book }: { book: Book }) {
             )}
 
             <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-line pt-7">
-              <p className="flex items-center gap-2 text-sm text-fg-muted">
-                <Package aria-hidden="true" className="size-4 text-fg-subtle" />
-                Paperback{" "}
-                <span className="font-medium text-fg tnum">{formatPrice(book.price)}</span>
-              </p>
+              {book.hasPhysical && isPrintLink(book.mixamPrintLink) && (
+                <p className="flex items-center gap-2 text-sm text-fg-muted">
+                  <Package className="size-4 text-fg-subtle" /> Paperback
+                </p>
+              )}
               {book.hasDigital ? (
                 <p className="flex items-center gap-2 text-sm text-fg-muted">
                   <BookOpen aria-hidden="true" className="size-4 text-fg-subtle" />

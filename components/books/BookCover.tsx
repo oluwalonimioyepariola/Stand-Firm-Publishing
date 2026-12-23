@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Cover jackets. Sizes are expressed in `cqw` (container width) so a jacket
- * typesets correctly at 64px in the basket and at 320px in the hero.
+ * typesets correctly at 64px in order history and at 320px in the hero.
  *
  * A publisher's catalogue should look designed before real artwork exists, so
  * titles without a cover get a typographic jacket instead of a stock photo.

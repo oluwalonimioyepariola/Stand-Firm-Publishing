@@ -42,26 +42,25 @@ npm run dev                        # http://localhost:3000
 | `AUTH_SECRET` | yes | 32-byte random string. `NEXTAUTH_SECRET` is read as a fallback — keep both in step |
 | `NEXTAUTH_URL` | yes | Origin of the running app |
 | `NEXT_PUBLIC_SITE_URL` | **in production** | Public origin used for canonicals, `og:image` and the sitemap. Without it these fall back to `NEXT_PUBLIC_APP_URL`, which is localhost in development — link previews will not load |
-| `NEXT_PUBLIC_APP_URL` | yes | App origin used for Stripe redirects |
+| `NEXT_PUBLIC_APP_URL` | yes | App origin |
 | `ADMIN_EMAIL` | yes | Accounts allowed into `/admin`. Comma-separated for several owners, e.g. `a@x.com,b@y.com`. Matched case-insensitively |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | yes | Google sign-in |
-| `STRIPE_SECRET_KEY` | yes | Payments |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | yes | Client-side Stripe |
-| `STRIPE_WEBHOOK_SECRET` | yes | Verifies `/api/stripe/webhook` |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | legacy only | Webhook for outstanding historical payments |
 | `RESEND_API_KEY` / `RESEND_FROM_EMAIL` | yes | Transactional email. Without these the app degrades quietly rather than erroring |
 | `UPLOADTHING_TOKEN` | yes | Cover and ebook uploads (UploadThing v7 — the older `UPLOADTHING_SECRET` is not used) |
 | `SFP_PREVIEW_DATA` | no | Set to `1` to render sample content when the database is unreachable. Local design work only — never set it in production |
 
 ## How the shop works
 
-**Paperbacks** are priced per book and paid through Stripe Checkout. Free UK
-delivery over £25.
+Before deploying to an existing database, run `prisma/add-printlink.sql` once
+(or use the standard Prisma schema deployment below).
 
-**Ebooks are free.** `Book.digitalPrice` exists in the schema but is never
-charged; the rule lives in `lib/pricing.ts`. Readers may add an optional gift
-("buy the author a coffee") which becomes the amount charged. A basket totalling
-£0 skips Stripe entirely and goes through `/api/checkout/free`, because Stripe
-cannot process a zero-value payment.
+In **Admin → Books**, edit the book, enable **Paperback**, paste the product URL
+from Mixam into **Mixam PrintLink** and save. Clear the field to remove the link.
+Mixam handles the purchase. Local stock and prices do not control the link.
+
+Free ebooks use `POST /api/ebooks` with a single book ID. Signed-in readers
+receive a download by email and can reopen it from My Orders.
 
 **Digital fulfilment** is in `lib/fulfilment.ts` and follows one rule: an order
 is delivered the moment it is placed *if* every title in it already has a
@@ -82,7 +81,7 @@ app/
   books/[slug]/         book detail + buy box
   auth/                 sign in, sign up, password reset
   admin/                dashboard, books, orders, payments, customers
-  api/                  checkout, stripe webhook, admin, uploadthing, auth
+  api/                  ebook delivery, legacy Stripe webhook, admin, uploadthing, auth
 components/
   ui/                   shadcn primitives on the project's tokens
   books/ home/ layout/  storefront
@@ -111,22 +110,15 @@ Two things that surprise people:
 
 ## Deployment
 
-1. Set every variable above, including `NEXT_PUBLIC_SITE_URL`.
-2. Point the Stripe webhook at `https://yourdomain.com/api/stripe/webhook` and
-   copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
-3. Add your production origin to the Google OAuth authorised redirect URIs
+1. Set the required variables above, including `NEXT_PUBLIC_SITE_URL`.
+2. Add your production origin to the Google OAuth authorised redirect URIs
    (`/api/auth/callback/google`).
-4. `npx prisma db push` against the production database.
-5. `npm run build`.
+3. `npx prisma db push` against the production database.
+4. `npm run build`.
 
 ## Known gaps
 
-- The checkout collects a delivery address, but Stripe also asks for one on its
-  own page and the webhook records Stripe's copy. The duplicate ask can be
-  removed by passing the address through session metadata.
-- Postage is never charged: the Stripe session sets no `shipping_options`, so
-  the total is always the line-item subtotal.
 - Uploading a cover and leaving without saving orphans that file in storage;
   cleanup only runs on save.
-- The legal pages (`/privacy`, `/terms`, `/delivery`) are drafts and say so.
+- The legal pages (`/privacy`, `/terms`, `/delivery`) need review.
   Have them reviewed before launch.

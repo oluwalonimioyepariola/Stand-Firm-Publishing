@@ -40,7 +40,7 @@ export default async function OrdersPage() {
       <PageHeader
         eyebrow="Your account"
         title="My Orders"
-        lede="Every order you have placed with us, newest first. Open one for the delivery address, tracking and payment record."
+        lede="Your ebook downloads and previous orders."
       >
         {orders.length > 0 && (
           <p className="text-[0.8125rem] text-fg-subtle">
@@ -64,7 +64,7 @@ export default async function OrdersPage() {
         {orders.length === 0 ? (
           <EmptyState
             title="No orders yet"
-            description="When you buy a paperback or an ebook it will be listed here, with its progress and delivery details."
+            description="Your ebook downloads will appear here."
             action={
               <>
                 <Button asChild>

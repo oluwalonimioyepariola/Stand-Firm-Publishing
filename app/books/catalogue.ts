@@ -16,8 +16,6 @@ export const ALL_CATEGORIES = "All";
 export const SORT_OPTIONS = [
   { value: "newest", label: "Newest" },
   { value: "title", label: "Title A–Z" },
-  { value: "price-asc", label: "Price low → high" },
-  { value: "price-desc", label: "Price high → low" },
 ] as const;
 
 export type SortKey = (typeof SORT_OPTIONS)[number]["value"];
@@ -135,12 +133,6 @@ export function applyFilters(books: Book[], filters: CatalogueFilters): Book[] {
   switch (filters.sort) {
     case "title":
       sorted.sort(byTitle);
-      break;
-    case "price-asc":
-      sorted.sort((a, b) => a.price - b.price || byTitle(a, b));
-      break;
-    case "price-desc":
-      sorted.sort((a, b) => b.price - a.price || byTitle(a, b));
       break;
     case "newest":
     default:

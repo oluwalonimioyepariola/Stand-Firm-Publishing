@@ -1,10 +1,11 @@
+import { isPrintLink } from "@/lib/printlink";
 import Link from "next/link";
 import type { Book } from "@prisma/client";
 import { ArrowRight, BookOpen, Package } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { BookCover } from "@/components/books/BookCover";
-import { formatPrice } from "@/lib/utils";
+
 
 export function FeaturedRelease({ book }: { book: Book }) {
   const blurb = book.longDescription || book.description;
@@ -49,11 +50,11 @@ export function FeaturedRelease({ book }: { book: Book }) {
             )}
 
             <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-line pt-7">
-              <p className="flex items-center gap-2 text-sm text-fg-muted">
-                <Package className="size-4 text-fg-subtle" />
-                Paperback{" "}
-                <span className="font-medium text-fg tnum">{formatPrice(book.price)}</span>
-              </p>
+              {book.hasPhysical && isPrintLink(book.mixamPrintLink) && (
+                <p className="flex items-center gap-2 text-sm text-fg-muted">
+                  <Package className="size-4 text-fg-subtle" /> Paperback
+                </p>
+              )}
               {book.hasDigital ? (
                 <p className="flex items-center gap-2 text-sm text-fg-muted">
                   <BookOpen className="size-4 text-fg-subtle" />

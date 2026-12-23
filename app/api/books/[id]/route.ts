@@ -4,6 +4,8 @@ import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
+import { isPrintLink } from "@/lib/printlink";
+import { revalidatePath } from "next/cache";
 import { slugify } from "@/lib/utils";
 import { deleteReplacedCover, deleteUploadedFile } from "@/lib/uploads";
 import { resolveHeroPosition } from "@/lib/hero";
@@ -27,6 +29,13 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 
   const { id } = await params;
   const { showInHero, ...data } = await req.json();
+  if (data.mixamPrintLink !== undefined) {
+    const link = typeof data.mixamPrintLink === "string" ? data.mixamPrintLink.trim() : data.mixamPrintLink;
+    if (link !== null && link !== "" && !isPrintLink(link)) {
+      return NextResponse.json({ error: "Enter a Mixam PrintLink for this book." }, { status: 400 });
+    }
+    data.mixamPrintLink = link || null;
+  }
 
   const existing = await prisma.book.findUnique({
     where: { id },
@@ -63,6 +72,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       await deleteReplacedCover(existing.coverImage, book.coverImage);
     }
 
+    revalidatePath(`/books/${book.slug}`);
     return NextResponse.json(book);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {

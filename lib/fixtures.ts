@@ -13,6 +13,7 @@ const base = {
   hasDigital: true,
   hasPhysical: true,
   digitalFileUrl: null,
+  mixamPrintLink: null,
   stock: 100,
   isbn: null,
   publishedAt: new Date("2025-09-01"),

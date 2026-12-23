@@ -94,9 +94,7 @@ export default async function AccountPage() {
 
               <p className="mt-5 max-w-[58ch] text-xs leading-relaxed text-fg-subtle">
                 Your name, email address and picture come from the Google account you
-                sign in with, so they are changed there rather than here. Delivery
-                addresses are recorded per order at checkout — we do not keep an address
-                book.
+                sign in with, so they are changed there rather than here.
               </p>
             </section>
 
@@ -189,8 +187,7 @@ export default async function AccountPage() {
                 This device
               </h2>
               <p className="mt-3 text-[0.875rem] leading-relaxed text-fg-muted">
-                Signing out ends the session on this device only. Your basket stays in
-                this browser.
+                Signing out ends the session on this device only.
               </p>
               <div className="mt-5">
                 <SignOutButton />

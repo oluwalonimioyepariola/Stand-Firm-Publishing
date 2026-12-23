@@ -111,8 +111,7 @@ export default function AboutPage() {
                 </p>
                 <p>
                   Stand Firm Publishing exists to keep that work in print and to keep it
-                  affordable. Titles are produced in paperback and ebook, sold directly
-                  from this site, and posted from the UK.
+                  affordable. We offer free ebooks and print-on-demand paperbacks.
                 </p>
               </div>
             </div>

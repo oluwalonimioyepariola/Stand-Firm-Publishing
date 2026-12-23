@@ -139,7 +139,6 @@ export default async function OrderDetailPage({
                 delivery={deliveryForPlacedOrder(order.format)}
                 total={order.totalAmount}
                 totalLabel="Paid"
-                showNote={false}
                 className="mt-6 max-w-sm border-t border-line pt-5"
               />
             </section>
@@ -201,9 +200,7 @@ export default async function OrderDetailPage({
                     </>
                   ) : (
                     <>
-                      Being emailed to{" "}
-                      <span className="text-fg">{order.shippingEmail}</span> — usually
-                      within a few minutes of payment.
+                      Your download link will be sent to <span className="text-fg">{order.shippingEmail}</span>.
                     </>
                   )}
                 </p>
@@ -229,7 +226,7 @@ export default async function OrderDetailPage({
               </section>
             )}
 
-            <section aria-labelledby="payment-heading" className="surface p-5">
+            {order.totalAmount > 0 && <section aria-labelledby="payment-heading" className="surface p-5">
               <h2 id="payment-heading" className="eyebrow-muted">
                 Payment
               </h2>
@@ -264,7 +261,7 @@ export default async function OrderDetailPage({
               <p className="mt-4 border-t border-line pt-4 text-xs leading-relaxed text-fg-subtle">
                 Card details are held by Stripe. We never see or store them.
               </p>
-            </section>
+            </section>}
 
             <section aria-labelledby="help-heading" className="surface-quiet p-5">
               <h2 id="help-heading" className="eyebrow-muted">

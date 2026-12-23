@@ -17,6 +17,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/ToastProvider";
 import { UploadButton } from "@/lib/uploadthing";
+import { isPrintLink } from "@/lib/printlink";
 import { BOOK_CATEGORIES } from "@/lib/utils";
 
 type BookFormValues = {
@@ -31,6 +32,7 @@ type BookFormValues = {
   price: string;
   stock: string;
   coverImage: string;
+  mixamPrintLink: string;
   digitalFileUrl: string;
   hasPhysical: boolean;
   hasDigital: boolean;
@@ -54,6 +56,7 @@ function initialValues(book?: Book): BookFormValues {
     price: book?.price != null ? String(book.price) : "",
     stock: book?.stock != null ? String(book.stock) : "100",
     coverImage: book?.coverImage ?? "",
+    mixamPrintLink: book?.mixamPrintLink ?? "",
     digitalFileUrl: book?.digitalFileUrl ?? "",
     hasPhysical: book?.hasPhysical ?? true,
     hasDigital: book?.hasDigital ?? true,
@@ -75,8 +78,7 @@ function validate(values: BookFormValues): FormErrors {
     errors.description = "Write at least a sentence — this is what appears in listings.";
   if (!values.category) errors.category = "Choose a category.";
 
-  if (!values.price.trim()) errors.price = "A physical price is required.";
-  else if (!isMoney(values.price)) errors.price = "Use pounds and pence, e.g. 12.99.";
+  if (values.price.trim() && !isMoney(values.price)) errors.price = "Use pounds and pence, e.g. 12.99.";
 
 
   if (!/^\d+$/.test(values.stock.trim())) errors.stock = "Stock must be a whole number.";
@@ -86,6 +88,9 @@ function validate(values: BookFormValues): FormErrors {
 
   if (values.isbn.trim() && values.isbn.trim().replace(/[\s-]/g, "").length < 10)
     errors.isbn = "An ISBN is 10 or 13 digits.";
+
+  if (values.mixamPrintLink.trim() && !isPrintLink(values.mixamPrintLink.trim()))
+    errors.mixamPrintLink = "Enter a Mixam PrintLink for this book.";
 
   if (!values.hasPhysical && !values.hasDigital)
     errors.hasPhysical = "A book needs at least one edition.";
@@ -107,11 +112,12 @@ function toPayload(values: BookFormValues) {
       .filter(Boolean),
     isbn: values.isbn.trim() || null,
     pages: values.pages.trim() || null,
-    price: values.price.trim(),
+    price: values.price.trim() || "0",
     // Ebooks are free; the column is left as-is rather than charged.
     digitalPrice: null,
     stock: values.stock.trim() || "0",
     coverImage: values.coverImage.trim(),
+    mixamPrintLink: values.mixamPrintLink.trim() || null,
     digitalFileUrl: values.digitalFileUrl.trim() || null,
     hasPhysical: values.hasPhysical,
     hasDigital: values.hasDigital,
@@ -336,12 +342,12 @@ export function BookForm({
 
         <FormSection
           title="Pricing & formats"
-          description="Prices are in pounds. Stock only applies to the paperback."
+          description="Paperback prices and stock are managed on Mixam."
         >
           <div className="grid gap-5 sm:grid-cols-3">
             <Field>
               <Label htmlFor="book-price">
-                Physical price (£) <RequiredMark />
+                Reference price (£)
               </Label>
               <Input
                 id="book-price"
@@ -351,7 +357,6 @@ export function BookForm({
                 aria-describedby={errors.price ? "book-price-error" : undefined}
                 inputMode="decimal"
                 placeholder="12.99"
-                required
               />
               <FieldError id="book-price-error">{errors.price}</FieldError>
             </Field>
@@ -361,10 +366,7 @@ export function BookForm({
               <div className="flex h-11 items-center rounded-md border border-line bg-white/[0.02] px-3.5 text-[0.9375rem] text-fg">
                 Free
               </div>
-              <FieldHint>
-                Every ebook is free to download. Readers can add an optional gift at
-                checkout, which is charged instead of a cover price.
-              </FieldHint>
+
             </Field>
 
             <Field>
@@ -386,7 +388,7 @@ export function BookForm({
 
           <div className="flex flex-col gap-4 border-t border-line pt-5">
             <ToggleRow
-              label="Sold as a paperback"
+              label="Paperback"
               checked={values.hasPhysical}
               onChange={(next) => set("hasPhysical", next)}
               error={errors.hasPhysical}
@@ -397,6 +399,20 @@ export function BookForm({
               onChange={(next) => set("hasDigital", next)}
             />
           </div>
+
+          <Field>
+            <Label htmlFor="book-printlink">Mixam PrintLink</Label>
+            <Input
+              id="book-printlink"
+              type="url"
+              value={values.mixamPrintLink}
+              onChange={(event) => set("mixamPrintLink", event.target.value)}
+              aria-invalid={invalid("mixamPrintLink")}
+              aria-describedby="book-printlink-error"
+              placeholder="https://mixam.co.uk/print-on-demand/…"
+            />
+            <FieldError id="book-printlink-error">{errors.mixamPrintLink}</FieldError>
+          </Field>
 
           {values.hasDigital && (
             <Field>

@@ -198,8 +198,8 @@ function EmptyDashboard({ titles }: { titles: number }) {
 
       <p className="mx-auto mt-3 max-w-md text-[0.9375rem] leading-relaxed text-fg-muted">
         {titles === 0
-          ? "The catalogue is empty. Add your first title and this dashboard will start filling in — revenue, orders, best sellers and stock — from the first checkout."
-          : `${titles} ${titles === 1 ? "title is" : "titles are"} published and the storefront is live. Revenue, orders, best sellers and stock will appear here from the first checkout.`}
+          ? "Add your first book to the catalogue."
+          : `${titles} ${titles === 1 ? "title is" : "titles are"} published.`}
       </p>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">

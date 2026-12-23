@@ -57,7 +57,7 @@ export function PaymentsTable({ payments }: { payments: AdminPaymentRow[] }) {
     return (
       <EmptyState
         title="No payments yet"
-        description="Stripe writes a record here for every checkout — successful, pending or refunded."
+        description="Previous payments and refunds appear here."
         action={
           <Button variant="outline" asChild>
             <Link href="/admin/orders">Review Orders</Link>

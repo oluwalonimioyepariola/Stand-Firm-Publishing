@@ -3,6 +3,8 @@ import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/admin";
 import { resolveHeroPosition } from "@/lib/hero";
 import { prisma } from "@/lib/prisma";
+import { isPrintLink } from "@/lib/printlink";
+import { revalidatePath } from "next/cache";
 import { slugify } from "@/lib/utils";
 
 function isAdmin(email?: string | null) {
@@ -19,6 +21,13 @@ export async function POST(req: NextRequest) {
   if (!isAdmin(session?.user?.email)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const { showInHero, ...data } = await req.json();
+  if (data.mixamPrintLink !== undefined) {
+    const link = typeof data.mixamPrintLink === "string" ? data.mixamPrintLink.trim() : data.mixamPrintLink;
+    if (link !== null && link !== "" && !isPrintLink(link)) {
+      return NextResponse.json({ error: "Enter a Mixam PrintLink for this book." }, { status: 400 });
+    }
+    data.mixamPrintLink = link || null;
+  }
   const slug = slugify(data.title);
 
   const hero = await resolveHeroPosition(null, showInHero === true);
@@ -37,5 +46,6 @@ export async function POST(req: NextRequest) {
     },
   });
 
+  revalidatePath(`/books/${book.slug}`);
   return NextResponse.json(book, { status: 201 });
 }

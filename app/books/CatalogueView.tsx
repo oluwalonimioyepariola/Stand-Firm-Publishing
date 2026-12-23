@@ -99,7 +99,7 @@ export function CatalogueView({
       <PageHeader
         eyebrow="The catalogue"
         title="Every Title in Print"
-        lede="Faith-building books by Andrew D. Umoren — short enough to finish, weighty enough to return to. Filter by subject, search for a title, or sort by price."
+        lede="Faith-building books by Andrew D. Umoren — short enough to finish, weighty enough to return to. Filter by subject or search by title."
       >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <p className="text-[0.8125rem] text-fg-subtle tnum" aria-live="polite">

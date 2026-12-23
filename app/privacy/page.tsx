@@ -142,10 +142,8 @@ export default function PrivacyPage() {
                 </dl>
                 <div className="editorial mt-6">
                   <p>
-                    We do not collect or store your card details. Payment information
-                    is entered on Stripe&apos;s systems and never reaches ours; we
-                    receive only a confirmation, the last four digits and the card
-                    brand.
+                    Mixam collects payment and delivery details on its own site
+                    when you order a paperback.
                   </p>
                 </div>
               </section>
@@ -154,9 +152,7 @@ export default function PrivacyPage() {
                 <h2 className="display-3">Why we hold it</h2>
                 <div className="editorial mt-4">
                   <p>
-                    To perform the contract you entered into when you bought a book: to
-                    take payment, post the order, deliver a download and deal with
-                    returns. That is our lawful basis for order data.
+                    We use order data to deliver ebook downloads and support previous orders.
                   </p>
                   <p>
                     To meet legal obligations — UK tax and accounting rules require us
@@ -187,7 +183,7 @@ export default function PrivacyPage() {
                     {
                       term: "Stripe",
                       detail:
-                        "Payment processing. Handles card details directly; we never store them.",
+                        "Payment records for previous orders placed directly with us.",
                     },
                     {
                       term: "Resend",
@@ -233,14 +229,13 @@ export default function PrivacyPage() {
                 <div className="editorial mt-4">
                   <p>
                     We use strictly necessary cookies only. There is a session cookie
-                    that keeps you signed in if you have an account, a cookie that keeps
-                    your basket between pages, and a security token that protects forms
+                    that keeps you signed in if you have an account, and a security token that protects forms
                     against cross-site request forgery.
                   </p>
                   <p>
                     We run no analytics, advertising or social media cookies, which is
                     why you are not being asked to accept anything. Blocking essential
-                    cookies in your browser will stop sign-in and checkout from working.
+                    cookies in your browser will stop sign-in from working.
                   </p>
                 </div>
               </section>

@@ -108,8 +108,7 @@ export default function MissionsPage() {
             <div className="max-w-lg">
               <h2 className="display-3">See whether the books bear it out.</h2>
               <p className="mt-3 text-[0.9375rem] leading-relaxed text-fg-muted">
-                Paperback and ebook editions, posted or delivered from the UK. Read a
-                sample before you decide.
+                Explore our paperbacks and free ebooks.
               </p>
             </div>
             <Button size="lg" asChild>

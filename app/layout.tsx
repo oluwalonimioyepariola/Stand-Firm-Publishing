@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
-import { CartProvider } from "@/components/cart/CartProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { OG_IMAGES, SITE, SITE_URL, absoluteUrl } from "@/lib/site";
@@ -127,11 +126,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANISATION_JSON_LD) }}
         />
         <Providers>
-          <CartProvider>
-            <ToastProvider>
-              <SiteChrome>{children}</SiteChrome>
-            </ToastProvider>
-          </CartProvider>
+          <ToastProvider>
+            <SiteChrome>{children}</SiteChrome>
+          </ToastProvider>
         </Providers>
       </body>
     </html>

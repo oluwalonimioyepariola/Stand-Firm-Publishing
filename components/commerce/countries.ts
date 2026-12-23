@@ -1,9 +1,4 @@
-/**
- * The countries `app/api/stripe/checkout/route.ts` allows in
- * `shipping_address_collection`. Offering anything else at checkout would let a
- * reader fill in an address Stripe then refuses, so the list is kept in step
- * with the route by hand.
- */
+/** Country labels for saved delivery addresses on earlier orders. */
 export const SHIPPING_COUNTRIES = [
   { code: "GB", name: "United Kingdom" },
   { code: "US", name: "United States" },

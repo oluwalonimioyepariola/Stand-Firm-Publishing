@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowLeft, Bookmark, Star } from "lucide-react";
 import { BookCover, hasRealCover } from "@/components/books/BookCover";
 import { formatDate } from "@/lib/utils";
+import { isPrintLink } from "@/lib/printlink";
 import { Purchase } from "./Purchase";
 import s from "./book.module.css";
 
@@ -14,7 +15,11 @@ export function BookDetail({ book }: { book: Book }) {
     /\.epub(?:[?#]|$)/i.test(book.digitalFileUrl ?? "")
       ? "EPUB"
       : "Ebook";
-  const formats = [hasDigital && digitalLabel, hasPhysical && "Paperback"]
+  const printLink =
+    hasPhysical && isPrintLink(book.mixamPrintLink)
+      ? book.mixamPrintLink
+      : null;
+  const formats = [hasDigital && digitalLabel, printLink && "Paperback"]
     .filter(Boolean)
     .join(", ");
   const facts = [
@@ -89,17 +94,10 @@ export function BookDetail({ book }: { book: Book }) {
             ))}
           </div>
           <Purchase
-            book={{
-              id: book.id,
-              title,
-              author,
-              slug,
-              coverImage,
-              hasDigital,
-              hasPhysical,
-              price: book.price,
-              stock: book.stock,
-            }}
+            bookId={book.id}
+            title={title}
+            printLink={printLink}
+            hasDigital={hasDigital}
             digitalLabel={digitalLabel}
           />
           {book.longDescription && (

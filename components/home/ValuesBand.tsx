@@ -9,7 +9,7 @@ const VALUES = [
   },
   {
     label: "Read in two formats",
-    copy: "Paperback posted from the UK, or an ebook in your inbox within minutes.",
+    copy: "Choose a paperback or get a free ebook by email.",
   },
   {
     label: "Measured in lives",

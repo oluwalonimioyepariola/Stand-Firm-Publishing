@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/books" },
   title: "Books",
   description:
-    "The complete Stand Firm Publishing catalogue — faith-building paperbacks and ebooks by Andrew D. Umoren. Filter by subject, search by title, or sort by price.",
+    "The complete Stand Firm Publishing catalogue — faith-building paperbacks and ebooks by Andrew D. Umoren. Filter by subject or search by title.",
 };
 
 /**
