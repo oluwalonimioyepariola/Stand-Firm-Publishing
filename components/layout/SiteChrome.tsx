@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -35,21 +34,10 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <Navbar bookPage={bookPage} />
-      <main id="main" className={bookPage ? "min-h-[60vh] bg-[#061124]" : "min-h-[60vh]"}>
+      <main id="main" className="public-content min-h-[60vh]">
         {children}
       </main>
-      {bookPage ? (
-        <footer className="border-t border-[#a6c6ed30] bg-[#061124] text-sm text-[#a7b8ce]">
-          <div className="mx-auto flex min-h-[98px] w-[89%] max-w-[1180px] flex-wrap items-center justify-between gap-4 py-5">
-            <span>Stand Firm Publishing</span>
-            <nav aria-label="Footer" className="flex gap-6 text-[#d3dce9] [&_a:hover]:text-[#efc579]">
-              <Link href="/contact">Contact</Link>
-              <Link href="/privacy">Privacy</Link>
-              <Link href="/terms">Terms</Link>
-            </nav>
-          </div>
-        </footer>
-      ) : <Footer />}
+      <Footer />
       <CartDrawer />
     </>
   );

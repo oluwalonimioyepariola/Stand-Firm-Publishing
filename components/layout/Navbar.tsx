@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import {
   LogOut,
@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   Sheet,
+  SheetTitle,
   SheetClose,
   SheetContent,
   SheetTrigger,
@@ -47,19 +48,52 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const bar = useRef<HTMLElement>(null);
+  const [section, setSection] = useState("/");
+  const home = pathname === "/";
+  const links = NAV.map((item) =>
+    home && item.href === "/books/new-releases"
+      ? { ...item, href: "#new" }
+      : item,
+  );
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    function update() {
+      setScrolled(window.scrollY > 22);
+      const total = document.documentElement.scrollHeight - innerHeight;
+      bar.current?.style.setProperty(
+        "--read",
+        String(total > 0 ? Math.min(1, scrollY / total) : 0),
+      );
+      if (home) {
+        const shelf = document.getElementById("shelf"),
+          releases = document.getElementById("new");
+        setSection(
+          shelf && shelf.getBoundingClientRect().top < innerHeight * 0.5
+            ? "/books"
+            : releases &&
+                releases.getBoundingClientRect().top < innerHeight * 0.35
+              ? "#new"
+              : "/",
+        );
+      }
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+    };
+  }, [home]);
 
   const isActive = (href: string) =>
-    bookPage && href === "/books"
-      ? true
-      : href === "/" || href === "/books"
-        ? pathname === href
-        : pathname.startsWith(href);
+    home
+      ? section === href
+      : bookPage && href === "/books"
+        ? true
+        : href === "/" || href === "/books"
+          ? pathname === href
+          : pathname.startsWith(href);
 
   const initials =
     session?.user?.name
@@ -72,47 +106,32 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
 
   return (
     <header
+      ref={bar}
       className={cn(
-        "sticky top-0 z-40 w-full transition-colors duration-300",
-        bookPage
-          ? "relative border-b border-[#a6c6ed30] bg-[#040e20]"
-          : scrolled
-            ? "border-b border-line bg-ink-900"
-            : "border-b border-transparent bg-ink-900",
+        "publisher-bar sticky top-0 z-40",
+        home && "home-bar",
+        scrolled && "scrolled",
       )}
     >
-      <div
-        className={
-          bookPage
-            ? "mx-auto flex w-[89%] max-w-[1180px] min-h-[70px] min-[761px]:min-h-[86px] items-center justify-between gap-2"
-            : "container-page flex h-16 items-center justify-between gap-2 sm:gap-6 md:h-[4.5rem]"
-        }
-      >
+      <div className="mx-auto flex h-full w-[92%] items-center justify-between gap-2">
         <Logo />
 
         {/* Desktop nav */}
-        <nav
-          aria-label="Main"
-          className="hidden items-center lg:flex xl:gap-2"
-        >
-          {NAV.map((item) => (
+        <nav aria-label="Main" className="hidden items-center lg:flex xl:gap-2">
+          {links.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
                 "focus-brass relative rounded-md px-3.5 py-2 text-[0.875rem] font-medium transition-colors duration-150",
-                bookPage
-                  ? isActive(item.href)
-                    ? "text-[#efc579]"
-                    : "text-[#d3dce9] hover:text-[#efc579]"
-                  : isActive(item.href)
-                    ? "text-fg"
-                    : "text-fg-muted hover:text-fg",
+                isActive(item.href)
+                  ? "text-[#ffce80]"
+                  : "text-[#fff8e9] hover:text-[#ffce80]",
               )}
             >
               {item.label}
-              {!bookPage && isActive(item.href) && (
+              {isActive(item.href) && (
                 <span className="absolute inset-x-3.5 -bottom-px h-px bg-brass-400" />
               )}
             </Link>
@@ -185,16 +204,15 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
               <Button variant="ghost" size="sm" asChild>
-                <Link href="/auth/signin">Sign In</Link>
+                <Link href="/auth/signin">
+                  <UserIcon size={16} />
+                  Sign In
+                </Link>
               </Button>
               <Button
                 size="sm"
                 asChild
-                className={cn(
-                  "hidden lg:inline-flex",
-                  bookPage &&
-                    "h-10 border-[#efc57999] bg-linear-to-b from-[#17243b] to-[#0b1729] px-4 text-[#efc579] hover:brightness-125",
-                )}
+                className="hidden lg:inline-flex h-10 border border-[#ffce8099] bg-transparent px-4 text-[#ffce80] hover:bg-[#ffce801a]"
               >
                 <Link href="/auth/signup">Create Account</Link>
               </Button>
@@ -212,12 +230,17 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
                 <Menu className="size-5" />
               </button>
             </SheetTrigger>
-            <SheetContent side="right" className="max-w-[19rem]">
+            <SheetContent
+              aria-describedby={undefined}
+              side="right"
+              className="max-w-[19rem]"
+            >
               <div className="border-b border-line px-5 py-5">
+                <SheetTitle className="sr-only">Navigation</SheetTitle>
                 <Logo size="sm" />
               </div>
               <nav aria-label="Mobile" className="flex flex-col px-2 py-3">
-                {NAV.map((item) => (
+                {links.map((item) => (
                   <SheetClose asChild key={item.href}>
                     <Link
                       href={item.href}

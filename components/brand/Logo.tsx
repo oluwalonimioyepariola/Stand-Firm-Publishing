@@ -20,13 +20,12 @@ export function Logo({
       aria-label={href === "/admin" ? "Stand Firm Publishing — admin" : "Stand Firm Publishing — home"}
       className={cn(
         "focus-brass inline-flex shrink-0 items-center gap-[7px] rounded-sm align-middle",
-        "mix-blend-lighten [filter:brightness(.91)_contrast(1.18)]",
         sizes[size],
       )}
     >
       {/* Crop the illustration and lettering from the same supplied artwork. */}
-      <span className="h-[51px] w-[82px] bg-[url(/book-logo.webp)] bg-size-[82px] bg-position-[center_-1px] bg-no-repeat" />
-      <span className="h-[50px] w-[123px] bg-[url(/book-logo.webp)] bg-size-[150px] bg-position-[center_-93px] bg-no-repeat" />
+      <span className="h-[43px] w-[72px] bg-[url(/stand-firm.webp)] bg-size-[72px] bg-position-[center_-2px] bg-no-repeat" />
+      <span className="h-[43px] w-[104px] bg-[url(/stand-firm.webp)] bg-size-[129px] bg-position-[center_-80px] bg-no-repeat" />
     </Link>
   );
 }
