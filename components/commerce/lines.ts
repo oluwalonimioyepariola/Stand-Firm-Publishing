@@ -10,7 +10,8 @@ import type { OrderFormat } from "@prisma/client";
  */
 
 /** The basket drawer advertises this, so checkout has to honour the same rule. */
-export const FREE_DELIVERY_THRESHOLD = 25;
+import { FREE_DELIVERY_THRESHOLD } from "@/lib/pricing";
+export { FREE_DELIVERY_THRESHOLD };
 
 /**
  * Where checkout records which basket lines it handed to Stripe, so the
@@ -74,7 +75,10 @@ export function deliveryFor(lines: SummaryLine[]): DeliveryLine {
   const subtotal = linesSubtotal(lines);
   if (subtotal >= FREE_DELIVERY_THRESHOLD) return { kind: "free" };
 
-  return { kind: "quoted-at-checkout", shortfall: FREE_DELIVERY_THRESHOLD - subtotal };
+  return {
+    kind: "quoted-at-checkout",
+    shortfall: FREE_DELIVERY_THRESHOLD - subtotal,
+  };
 }
 
 /**

@@ -51,9 +51,13 @@ const magnetic = {
 export function Purchase({
   book,
   digitalLabel,
+  fileReady,
+  preview,
 }: {
   book: Product;
   digitalLabel: string;
+  fileReady: boolean;
+  preview: boolean;
 }) {
   const slot = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -148,7 +152,7 @@ export function Purchase({
   }
   const choices = [
     {
-      label: book.hasDigital ? "Free " + digitalLabel : digitalLabel,
+      label: book.hasDigital ? (fileReady ? "Free " + digitalLabel : "Request free ebook") : digitalLabel,
       icon: <Download size={20} />,
       name: digitalLabel,
       format: book.hasDigital ? ("DIGITAL" as const) : null,
@@ -248,11 +252,15 @@ export function Purchase({
         >
           <DialogTitle className="pr-8">{book.title}</DialogTitle>
           <DialogDescription className="mt-2">
-            {digital
-              ? digitalLabel + " · Free by email after checkout"
+            {digital && preview && !fileReady ? "This is a preview. No ebook file is attached." : digital
+              ? fileReady
+                ? digitalLabel + " · Free download after checkout"
+                : "The ebook file is not available yet. We’ll email you when it’s ready."
               : "Paperback · " + formatPrice(book.price) + " each"}
           </DialogDescription>
-          {alreadyAdded ? (
+          {digital && preview && !fileReady ? (
+            <Button className="mt-4 w-full" onClick={() => setDialogOpen(false)}>Close</Button>
+          ) : alreadyAdded ? (
             <p className="my-5">
               {digital
                 ? "This ebook is already in your basket."
@@ -318,12 +326,12 @@ export function Purchase({
               </p>
             </div>
           )}
-          <Button className="w-full" onClick={alreadyAdded ? viewCart : submit}>
+          {!(digital && preview && !fileReady) && <Button className="w-full" onClick={alreadyAdded ? viewCart : submit}>
             {alreadyAdded
               ? "View Basket"
               : "Add to Basket · " +
                 (price ? formatPrice(price * quantity) : "Free")}
-          </Button>
+          </Button>}
         </DialogContent>
       </Dialog>
     </section>

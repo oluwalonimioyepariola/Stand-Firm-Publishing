@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Books" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminBooksPage() {
-  const books = await getAllBooks();
+  const books = await getAllBooks({ includeScheduled:true });
   const low = books.filter((book) => book.hasPhysical && book.stock < LOW_STOCK_THRESHOLD).length;
 
   return (

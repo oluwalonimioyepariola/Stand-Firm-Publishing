@@ -1,4 +1,4 @@
-import type { Book } from "@prisma/client";
+import type { Title as Book } from "@/components/home/Book";
 
 /**
  * Catalogue filtering — pure, no React, no browser APIs.
@@ -14,10 +14,12 @@ import type { Book } from "@prisma/client";
 export const ALL_CATEGORIES = "All";
 
 export const SORT_OPTIONS = [
-  { value: "newest", label: "Newest" },
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
   { value: "title", label: "Title A–Z" },
-  { value: "price-asc", label: "Price low → high" },
-  { value: "price-desc", label: "Price high → low" },
+  { value: "reverse", label: "Title Z–A" },
+  { value: "price-asc", label: "Price low to high" },
+  { value: "price-desc", label: "Price high to low" },
 ] as const;
 
 export type SortKey = (typeof SORT_OPTIONS)[number]["value"];
@@ -49,13 +51,14 @@ export function toSearchParams(
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(record)) {
     if (typeof value === "string") params.set(key, value);
-    else if (Array.isArray(value) && value[0] !== undefined) params.set(key, value[0]);
+    else if (Array.isArray(value) && value[0] !== undefined)
+      params.set(key, value[0]);
   }
   return params;
 }
 
 /** The categories actually present in the catalogue, "All" first. */
-export function categoriesOf(books: Book[]): string[] {
+export function categoriesOf(books: { category: string }[]): string[] {
   const present = Array.from(new Set(books.map((book) => book.category)));
   present.sort((a, b) => a.localeCompare(b, "en-GB"));
   return [ALL_CATEGORIES, ...present];
@@ -71,7 +74,9 @@ export function resolveCategory(
 ): string {
   if (!value) return ALL_CATEGORIES;
   const needle = value.trim().toLowerCase();
-  return categories.find((item) => item.toLowerCase() === needle) ?? ALL_CATEGORIES;
+  return (
+    categories.find((item) => item.toLowerCase() === needle) ?? ALL_CATEGORIES
+  );
 }
 
 export function readFilters(
@@ -97,7 +102,10 @@ export function writeFilters(
     else next.delete(key);
   };
 
-  set("category", filters.category === ALL_CATEGORIES ? null : filters.category);
+  set(
+    "category",
+    filters.category === ALL_CATEGORIES ? null : filters.category,
+  );
   set("sort", filters.sort === DEFAULT_SORT ? null : filters.sort);
   set("q", filters.query.trim() || null);
 
@@ -114,6 +122,7 @@ function matches(book: Book, needle: string): boolean {
     book.author.toLowerCase().includes(needle) ||
     book.category.toLowerCase().includes(needle) ||
     book.description.toLowerCase().includes(needle) ||
+    book.longDescription?.toLowerCase().includes(needle) ||
     book.tags.some((tag) => tag.toLowerCase().includes(needle))
   );
 }
@@ -129,23 +138,39 @@ export function applyFilters(books: Book[], filters: CatalogueFilters): Book[] {
     list = list.filter((book) => matches(book, needle));
   }
 
-  const byTitle = (a: Book, b: Book) => a.title.localeCompare(b.title, "en-GB");
+  const byTitle = (a: Book, b: Book) =>
+    a.title.localeCompare(b.title, "en-GB") || a.id.localeCompare(b.id);
   const sorted = [...list];
+  const price = (book: Book) => book.paperback ?? (book.epubReady ? 0 : null);
+  function comparePrice(a: Book, b: Book) {
+    const left = price(a),
+      right = price(b);
+    if (left === null || right === null)
+      return Number(left === null) - Number(right === null) || byTitle(a, b);
+    return (
+      (filters.sort === "price-asc" ? 1 : -1) * (left - right) || byTitle(a, b)
+    );
+  }
 
   switch (filters.sort) {
+    case "reverse":
+      sorted.sort((a, b) => byTitle(b, a));
+      break;
     case "title":
       sorted.sort(byTitle);
       break;
     case "price-asc":
-      sorted.sort((a, b) => a.price - b.price || byTitle(a, b));
-      break;
     case "price-desc":
-      sorted.sort((a, b) => b.price - a.price || byTitle(a, b));
+      sorted.sort(comparePrice);
       break;
+    case "oldest":
     case "newest":
     default:
       sorted.sort(
-        (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+        (a, b) =>
+          (filters.sort === "oldest" ? 1 : -1) *
+            (+new Date(a.publishedAt) - +new Date(b.publishedAt)) ||
+          byTitle(a, b),
       );
       break;
   }
@@ -154,7 +179,11 @@ export function applyFilters(books: Book[], filters: CatalogueFilters): Book[] {
 }
 
 /** "5 titles" / "3 of 5 titles" — the live count in the page header. */
-export function countLabel(shown: number, total: number, filtered: boolean): string {
+export function countLabel(
+  shown: number,
+  total: number,
+  filtered: boolean,
+): string {
   const noun = total === 1 ? "title" : "titles";
   if (!filtered) return `${total} ${noun}`;
   return `${shown} of ${total} ${noun}`;

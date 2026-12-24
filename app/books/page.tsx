@@ -1,9 +1,7 @@
-import Link from "next/link";
+import { publicBook } from "@/lib/public-book";
+import "./library.css";
 import type { Metadata } from "next";
 
-import { EmptyState } from "@/components/books/EmptyState";
-import { PageHeader } from "@/components/layout/PageHeader";
-import { Button } from "@/components/ui/button";
 import { getAllBooks } from "@/lib/queries";
 import { CatalogueView } from "./CatalogueView";
 import { categoriesOf, readFilters, toSearchParams } from "./catalogue";
@@ -28,34 +26,11 @@ export default async function BooksPage({
 }) {
   const [books, params] = await Promise.all([getAllBooks(), searchParams]);
 
-  if (books.length === 0) {
-    return (
-      <>
-        <PageHeader
-          eyebrow="The catalogue"
-          title="Every Title in Print"
-          lede="Faith-building books by Andrew D. Umoren — short enough to finish, weighty enough to return to."
-        />
-        <div className="container-page section-tight">
-          <EmptyState
-            title="The shelves are being filled"
-            description="No titles are listed just yet. Books appear here as soon as they go to print — please check back shortly."
-            action={
-              <Button variant="outline" asChild>
-                <Link href="/about">About the Publisher</Link>
-              </Button>
-            }
-          />
-        </div>
-      </>
-    );
-  }
-
   const categories = categoriesOf(books);
 
   return (
     <CatalogueView
-      books={books}
+      books={books.map(publicBook)}
       categories={categories}
       initialFilters={readFilters(toSearchParams(params), categories)}
     />

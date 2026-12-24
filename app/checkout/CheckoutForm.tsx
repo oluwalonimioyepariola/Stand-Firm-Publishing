@@ -252,6 +252,13 @@ export function CheckoutForm({
       }
 
       if (free && data.orderId) {
+        if (activeItems.length === 1) {
+          try {
+            sessionStorage.setItem("sfp-download", data.orderId);
+          } catch {
+            // The confirmation page also offers a manual download.
+          }
+        }
         for (const item of activeItems) removeItem(item.bookId, item.format);
         router.push(`/order/success?order_id=${encodeURIComponent(data.orderId)}`);
         return;

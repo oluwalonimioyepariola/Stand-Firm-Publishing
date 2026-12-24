@@ -1,3 +1,4 @@
+import { EbookDownload } from "@/components/commerce/EbookDownload";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -5,11 +6,18 @@ import { AddressBlock } from "@/components/commerce/AddressBlock";
 import { ClearBasketOnMount } from "@/components/commerce/ClearBasketOnMount";
 import { OrderSummary } from "@/components/commerce/OrderSummary";
 import { OrderStatusBadge } from "@/components/commerce/OrderStatusBadge";
-import { type SummaryLine, deliveryForPlacedOrder } from "@/components/commerce/lines";
+import {
+  type SummaryLine,
+  deliveryForPlacedOrder,
+} from "@/components/commerce/lines";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
-import { type OrderWithDetail, getConfirmationOrder, orderRef } from "@/lib/orders";
+import {
+  type OrderWithDetail,
+  getConfirmationOrder,
+  orderRef,
+} from "@/lib/orders";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -36,42 +44,77 @@ function orderLines(order: OrderWithDetail): SummaryLine[] {
 export default async function OrderSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ session_id?: string; order_id?: string }>;
+  searchParams: Promise<{
+    session_id?: string;
+    order_id?: string;
+    direct?: string;
+  }>;
 }) {
-  const { session_id: sessionId, order_id: orderId } = await searchParams;
+  const {
+    session_id: sessionId,
+    order_id: orderId,
+    direct,
+  } = await searchParams;
   const session = await auth();
 
   const order = session?.user?.id
-    ? await getConfirmationOrder({ userId: session.user.id, orderId, sessionId })
+    ? await getConfirmationOrder({
+        userId: session.user.id,
+        orderId,
+        sessionId,
+      })
     : null;
 
-  // Until the webhook has written the order there is no order reference to give,
-  // so we show the tail of the Stripe payment reference instead of inventing one.
-  const reference = order
-    ? { label: "Order reference", value: orderRef(order.id) }
-    : sessionId
-      ? { label: "Payment reference", value: sessionId.slice(-12).toUpperCase() }
-      : null;
-  const digital = order?.format === "DIGITAL";
-
+  if (
+    !order ||
+    order.payment?.status !== "PAID" ||
+    order.status === "CANCELLED"
+  ) {
+    return (
+      <PageHeader
+        eyebrow="Orders"
+        title={
+          order?.status === "CANCELLED"
+            ? "Order cancelled"
+            : "Awaiting confirmation"
+        }
+        lede="Check My Orders for the latest status."
+      >
+        <Link href="/orders">My Orders</Link>
+      </PageHeader>
+    );
+  }
+  const reference = { label: "Order reference", value: orderRef(order.id) };
+  const digital = order.format === "DIGITAL";
+  const downloads = order.items.filter(
+    (item) => item.format === "DIGITAL" && item.book.digitalFileUrl?.trim(),
+  );
   return (
     <>
-      <ClearBasketOnMount
-        purchased={order?.items.map((item) => ({
-          bookId: item.bookId,
-          format: item.format,
-        }))}
-      />
+      {direct !== "1" && (
+        <ClearBasketOnMount
+          purchased={order?.items.map((item) => ({
+            bookId: item.bookId,
+            format: item.format,
+          }))}
+        />
+      )}
 
       <PageHeader
-        eyebrow={order && order.totalAmount === 0 ? "Order Confirmed" : "Payment Received"}
+        eyebrow={
+          order && order.totalAmount === 0
+            ? "Order Confirmed"
+            : "Payment Received"
+        }
         title="Thank You"
         lede={
           order
             ? digital
-              ? "Your ebook is on its way to your inbox. The confirmation email carries the download link."
+              ? downloads.length
+                ? "Your ebook is ready. You can download it again from My Orders."
+                : "Your ebook request is recorded. No file is available to download yet."
               : "Your order is with us. We pack and post every parcel by hand from the United Kingdom."
-            : "Your payment went through. We are still writing the order down, which sometimes takes a minute — nothing is lost."
+            : "Awaiting confirmation."
         }
       >
         {reference && (
@@ -106,28 +149,51 @@ export default async function OrderSuccessPage({
       <div className="container-page pt-10 pb-20 md:pt-12 md:pb-24">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-14">
           <div className="min-w-0">
+            {digital && (
+              <div className="my-5 space-y-3">
+                {downloads.map(({ id, book }) => (
+                  <EbookDownload
+                    key={id}
+                    itemId={id}
+                    title={book.title}
+
+                    autoOrderId={downloads.length === 1 ? order.id : undefined}
+                  />
+                ))}
+                {downloads.length < order.items.length && (
+                  <p className="text-sm text-fg-muted">
+                    Some files are unavailable. Please contact us with your
+                    order reference if you need help.
+                  </p>
+                )}
+              </div>
+            )}
             <section aria-labelledby="what-next">
               <h2 id="what-next" className="display-3">
                 What happens next
               </h2>
 
               <ol className="mt-6 max-w-[58ch] divide-y divide-line border-t border-line">
-                {(digital ? DIGITAL_STEPS : PHYSICAL_STEPS).map((step, index) => (
-                  <li key={step.title} className="flex gap-4 py-5">
-                    <span
-                      aria-hidden
-                      className="mt-0.5 shrink-0 font-serif text-[0.9375rem] text-brass-400 tnum"
-                    >
-                      {index + 1}
-                    </span>
-                    <div>
-                      <p className="text-[0.9375rem] font-medium text-fg">{step.title}</p>
-                      <p className="mt-1 text-[0.875rem] leading-relaxed text-fg-muted">
-                        {step.body}
-                      </p>
-                    </div>
-                  </li>
-                ))}
+                {(digital ? DIGITAL_STEPS : PHYSICAL_STEPS).map(
+                  (step, index) => (
+                    <li key={step.title} className="flex gap-4 py-5">
+                      <span
+                        aria-hidden
+                        className="mt-0.5 shrink-0 font-serif text-[0.9375rem] text-brass-400 tnum"
+                      >
+                        {index + 1}
+                      </span>
+                      <div>
+                        <p className="text-[0.9375rem] font-medium text-fg">
+                          {step.title}
+                        </p>
+                        <p className="mt-1 text-[0.875rem] leading-relaxed text-fg-muted">
+                          {step.body}
+                        </p>
+                      </div>
+                    </li>
+                  ),
+                )}
               </ol>
             </section>
 
@@ -149,8 +215,8 @@ export default async function OrderSuccessPage({
                   className="mt-4"
                 />
                 <p className="mt-4 max-w-[58ch] text-xs leading-relaxed text-fg-subtle">
-                  Wrong address? Reply to your confirmation email straight away and we
-                  will change it if the parcel has not gone out.
+                  Wrong address? Reply to your confirmation email straight away
+                  and we will change it if the parcel has not gone out.
                 </p>
               </section>
             )}
@@ -179,8 +245,8 @@ export default async function OrderSuccessPage({
                 >
                   my orders
                 </Link>{" "}
-                as soon as Stripe confirms the payment to us — usually within a minute.
-                If it is still missing in an hour,{" "}
+                as soon as Stripe confirms the payment to us — usually within a
+                minute. If it is still missing in an hour,{" "}
                 <Link
                   href="/contact"
                   className="focus-brass rounded-sm text-brass-300 underline underline-offset-4 hover:text-brass-200"
@@ -229,11 +295,11 @@ const PHYSICAL_STEPS = [
 const DIGITAL_STEPS = [
   {
     title: "A confirmation email",
-    body: "Sent to the address on your payment, with your download link inside.",
+    body: "When all files are ready, we’ll also try to send your links by email.",
   },
   {
     title: "Download the file",
-    body: "The link stays valid for seven days and can be used more than once, on as many of your own devices as you like.",
+    body: "If the download doesn’t start, select the available title above or visit My Orders.",
   },
   {
     title: "If it does not arrive",
