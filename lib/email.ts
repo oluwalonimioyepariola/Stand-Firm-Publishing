@@ -53,12 +53,13 @@ export async function sendOrderConfirmedEmail({
   format: "PHYSICAL" | "DIGITAL";
   digitalLinks?: { title: string; url: string }[];
 }) {
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: FROM_EMAIL,
     to: email,
     subject: `Order Confirmed — Stand Firm Publishing ✝️`,
     html: buildOrderConfirmedHtml({ name, orderId, items, total, format, digitalLinks }),
   });
+  if (error) throw new Error(error.message);
 }
 
 // ─── Order Processing ─────────────────────────────────────────────────────────

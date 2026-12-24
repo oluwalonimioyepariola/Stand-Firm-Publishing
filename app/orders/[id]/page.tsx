@@ -1,8 +1,9 @@
+import { EbookDownload } from "@/components/commerce/EbookDownload";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { PaymentStatus } from "@prisma/client";
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { AddressBlock } from "@/components/commerce/AddressBlock";
 import { OrderLines, OrderTotals } from "@/components/commerce/OrderSummary";
@@ -78,7 +79,9 @@ export default async function OrderDetailPage({
   const lines = orderLines(order);
   const count = orderItemCount(order);
   const digital = order.format === "DIGITAL";
-  const downloads = order.items.filter((item) => item.book.digitalFileUrl);
+  const downloads = order.status !== "CANCELLED" && order.payment?.status === "PAID"
+    ? order.items.filter((item) => item.format === "DIGITAL" && item.book.digitalFileUrl?.trim())
+    : [];
 
   return (
     <>
@@ -193,39 +196,16 @@ export default async function OrderDetailPage({
                       Emailed to <span className="text-fg">{order.shippingEmail}</span> on{" "}
                       <span className="tnum">{formatDate(order.digitalSentAt)}</span>.
                     </>
-                  ) : order.status === "DELIVERED" ? (
-                    <>
-                      Emailed to <span className="text-fg">{order.shippingEmail}</span>. If
-                      you cannot find it, check your spam folder and then ask us to resend
-                      it.
-                    </>
-                  ) : (
-                    <>
-                      Being emailed to{" "}
-                      <span className="text-fg">{order.shippingEmail}</span> — usually
-                      within a few minutes of payment.
-                    </>
-                  )}
+                  ) : downloads.length ? "Your file is ready to download." : "No download is available yet."}
                 </p>
-
-                {downloads.length > 0 && (
-                  <ul className="mt-4 space-y-2 border-t border-line pt-4">
-                    {downloads.map((item) => (
-                      <li key={item.id}>
-                        <Button variant="outline" size="sm" className="w-full" asChild>
-                          <a
-                            href={item.book.digitalFileUrl ?? "#"}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <Download aria-hidden />
-                            <span className="truncate">{item.book.title}</span>
-                          </a>
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="my-5 space-y-3">
+                {downloads.map(({ id, book }) => (
+                  <EbookDownload key={id} itemId={id} title={book.title}  />
+                ))}
+                {downloads.length < order.items.length && (
+                  <p className="text-sm text-fg-muted">Some files are unavailable. Please contact us with your order reference if you need help.</p>
                 )}
+              </div>
               </section>
             )}
 

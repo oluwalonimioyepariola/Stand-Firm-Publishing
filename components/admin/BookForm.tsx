@@ -29,6 +29,7 @@ type BookFormValues = {
   isbn: string;
   pages: string;
   price: string;
+  publishedAt: string;
   stock: string;
   coverImage: string;
   digitalFileUrl: string;
@@ -52,6 +53,9 @@ function initialValues(book?: Book): BookFormValues {
     isbn: book?.isbn ?? "",
     pages: book?.pages != null ? String(book.pages) : "",
     price: book?.price != null ? String(book.price) : "",
+    publishedAt: book
+      ? new Date(book.publishedAt).toISOString().slice(0, 16)
+      : "",
     stock: book?.stock != null ? String(book.stock) : "100",
     coverImage: book?.coverImage ?? "",
     digitalFileUrl: book?.digitalFileUrl ?? "",
@@ -72,19 +76,24 @@ function validate(values: BookFormValues): FormErrors {
 
   if (values.title.trim().length < 2) errors.title = "Give the book a title.";
   if (values.description.trim().length < 20)
-    errors.description = "Write at least a sentence — this is what appears in listings.";
+    errors.description =
+      "Write at least a sentence — this is what appears in listings.";
   if (!values.category) errors.category = "Choose a category.";
 
   if (!values.price.trim()) errors.price = "A physical price is required.";
-  else if (!isMoney(values.price)) errors.price = "Use pounds and pence, e.g. 12.99.";
+  else if (!isMoney(values.price))
+    errors.price = "Use pounds and pence, e.g. 12.99.";
 
-
-  if (!/^\d+$/.test(values.stock.trim())) errors.stock = "Stock must be a whole number.";
+  if (!/^\d+$/.test(values.stock.trim()))
+    errors.stock = "Stock must be a whole number.";
 
   if (values.pages.trim() && !/^\d+$/.test(values.pages.trim()))
     errors.pages = "Pages must be a whole number.";
 
-  if (values.isbn.trim() && values.isbn.trim().replace(/[\s-]/g, "").length < 10)
+  if (
+    values.isbn.trim() &&
+    values.isbn.trim().replace(/[\s-]/g, "").length < 10
+  )
     errors.isbn = "An ISBN is 10 or 13 digits.";
 
   if (!values.hasPhysical && !values.hasDigital)
@@ -110,6 +119,9 @@ function toPayload(values: BookFormValues) {
     price: values.price.trim(),
     // Ebooks are free; the column is left as-is rather than charged.
     digitalPrice: null,
+    publishedAt: values.publishedAt
+      ? new Date(values.publishedAt + "Z").toISOString()
+      : undefined,
     stock: values.stock.trim() || "0",
     coverImage: values.coverImage.trim(),
     digitalFileUrl: values.digitalFileUrl.trim() || null,
@@ -148,12 +160,15 @@ export function BookForm({
   const router = useRouter();
   const { toast } = useToast();
 
-  const [values, setValues] = useState<BookFormValues>(() => initialValues(book));
+  const [values, setValues] = useState<BookFormValues>(() =>
+    initialValues(book),
+  );
   const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const editing = Boolean(book);
+  const [slot, setSlot] = useState(book?.heroPosition ?? null);
 
   const alreadyOnHero = book?.heroPosition != null;
   const heroFull = !alreadyOnHero && heroSlots.remaining === 0;
@@ -165,7 +180,10 @@ export function BookForm({
           .join(", ")}. Remove one to free a place.`
       : `${heroSlots.remaining} of ${MAX_HERO_BOOKS} places left on the hero.`;
 
-  function set<K extends keyof BookFormValues>(key: K, value: BookFormValues[K]) {
+  function set<K extends keyof BookFormValues>(
+    key: K,
+    value: BookFormValues[K],
+  ) {
     setValues((previous) => ({ ...previous, [key]: value }));
     if (submitted) {
       setErrors((previous) => {
@@ -184,37 +202,61 @@ export function BookForm({
     setErrors(found);
     if (Object.keys(found).length > 0) {
       toast("Some fields need attention.", "error");
-      const firstInvalid = document.querySelector<HTMLElement>("[aria-invalid='true']");
+      const firstInvalid = document.querySelector<HTMLElement>(
+        "[aria-invalid='true']",
+      );
       firstInvalid?.focus();
       return;
     }
 
     setSaving(true);
     try {
-      const response = await fetch(editing ? `/api/books/${book?.id}` : "/api/books", {
-        method: editing ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(toPayload(values)),
-      });
+      const response = await fetch(
+        editing ? `/api/books/${book?.id}` : "/api/books",
+        {
+          method: editing ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...toPayload(values),
+            ...(book &&
+            values.publishedAt ===
+              new Date(book.publishedAt).toISOString().slice(0, 16)
+              ? { publishedAt: undefined }
+              : {}),
+            ...(alreadyOnHero &&
+            values.showInHero &&
+            slot !== book?.heroPosition
+              ? { moveTo: slot }
+              : {}),
+          }),
+        },
+      );
 
       if (!response.ok) throw new Error(await readError(response));
 
-      toast(editing ? "Book updated." : "Book added to the catalogue.", "success");
+      toast(
+        editing ? "Book updated." : "Book added to the catalogue.",
+        "success",
+      );
       router.push("/admin/books");
       router.refresh();
     } catch (error) {
-      toast(error instanceof Error ? error.message : "The book could not be saved.", "error");
+      toast(
+        error instanceof Error ? error.message : "The book could not be saved.",
+        "error",
+      );
       setSaving(false);
     }
   }
 
-  const invalid = (key: keyof BookFormValues) => (errors[key] ? true : undefined);
+  const invalid = (key: keyof BookFormValues) =>
+    errors[key] ? true : undefined;
 
   return (
     <form onSubmit={handleSubmit} noValidate className="max-w-[46rem]">
       <p className="mb-6 text-[0.8125rem] text-fg-subtle">
-        Fields marked with an <span className="text-brass-400">asterisk</span> are required.
-        Everything else can be filled in later.
+        Fields marked with an <span className="text-brass-400">asterisk</span>{" "}
+        are required. Everything else can be filled in later.
       </p>
 
       <div className="flex flex-col gap-8">
@@ -256,12 +298,18 @@ export function BookForm({
               value={values.description}
               onChange={(event) => set("description", event.target.value)}
               aria-invalid={invalid("description")}
-              aria-describedby={errors.description ? "book-description-error" : undefined}
+              aria-describedby={
+                errors.description ? "book-description-error" : undefined
+              }
               placeholder="One or two sentences, shown on catalogue cards."
               required
             />
-            <FieldHint>Appears on the catalogue grid and in search results.</FieldHint>
-            <FieldError id="book-description-error">{errors.description}</FieldError>
+            <FieldHint>
+              Appears on the catalogue grid and in search results.
+            </FieldHint>
+            <FieldError id="book-description-error">
+              {errors.description}
+            </FieldError>
           </Field>
 
           <Field>
@@ -362,8 +410,8 @@ export function BookForm({
                 Free
               </div>
               <FieldHint>
-                Every ebook is free to download. Readers can add an optional gift at
-                checkout, which is charged instead of a cover price.
+                Every ebook is free to download. Readers can add an optional
+                gift at checkout, which is charged instead of a cover price.
               </FieldHint>
             </Field>
 
@@ -409,10 +457,16 @@ export function BookForm({
                     const uploaded = files?.[0]?.ufsUrl ?? files?.[0]?.url;
                     if (!uploaded) return;
                     set("digitalFileUrl", uploaded);
-                    toast("Ebook uploaded. Save the book to publish the link.", "success");
+                    toast(
+                      "Ebook uploaded. Save the book to publish the link.",
+                      "success",
+                    );
                   }}
                   onUploadError={(error) => {
-                    toast(error.message || "The file could not be uploaded.", "error");
+                    toast(
+                      error.message || "The file could not be uploaded.",
+                      "error",
+                    );
                   }}
                 />
                 <p className="mt-2 text-center text-[0.6875rem] text-fg-subtle">
@@ -427,8 +481,9 @@ export function BookForm({
                 placeholder="https://…/the-double-minded-man.pdf"
               />
               <FieldHint>
-                Until this is set, digital orders for this title stay unsent — no email
-                goes out, and the order is listed as awaiting a download link.
+                Until this is set, digital orders for this title stay unsent —
+                no email goes out, and the order is listed as awaiting a
+                download link.
               </FieldHint>
             </Field>
           )}
@@ -448,7 +503,9 @@ export function BookForm({
                 sizes="128px"
                 className="shadow-cover"
               />
-              <p className="mt-2 text-center text-[0.6875rem] text-fg-subtle">Live preview</p>
+              <p className="mt-2 text-center text-[0.6875rem] text-fg-subtle">
+                Live preview
+              </p>
             </div>
 
             <div className="flex min-w-0 flex-1 flex-col gap-4">
@@ -462,7 +519,10 @@ export function BookForm({
                     toast("Cover uploaded.", "success");
                   }}
                   onUploadError={(error) => {
-                    toast(error.message || "The cover could not be uploaded.", "error");
+                    toast(
+                      error.message || "The cover could not be uploaded.",
+                      "error",
+                    );
                   }}
                 />
               </div>
@@ -490,8 +550,8 @@ export function BookForm({
                     Remove cover
                   </Button>
                   <p className="mt-1.5 text-[0.6875rem] text-fg-subtle">
-                    The old image is deleted from storage when you save. The book falls
-                    back to its typographic jacket.
+                    The old image is deleted from storage when you save. The
+                    book falls back to its typographic jacket.
                   </p>
                 </div>
               )}
@@ -499,8 +559,24 @@ export function BookForm({
           </div>
         </FormSection>
 
-        <FormSection title="Flags" description="Where the book shows up on the storefront.">
+        <FormSection
+          title="Flags"
+          description="Where the book shows up on the storefront."
+        >
           <div className="flex flex-col gap-4">
+            <div>
+              <Label htmlFor="published-at">Publication date (UTC)</Label>
+              <Input
+                type="datetime-local"
+                id="published-at"
+                value={values.publishedAt}
+                onChange={(event) => set("publishedAt", event.target.value)}
+              />
+              <p className="text-xs text-fg-muted">
+                A future date keeps the book off the public shelves until
+                publication.
+              </p>
+            </div>
             <ToggleRow
               label="New Release"
               hint="Appears in the new releases band."
@@ -520,17 +596,40 @@ export function BookForm({
               disabled={!values.showInHero && heroSlots.remaining === 0}
               onChange={(next) => set("showInHero", next)}
             />
+            {alreadyOnHero && values.showInHero && heroSlots.used > 1 && (
+              <label>
+                Homepage position
+                <select
+                  className="ml-3 rounded border border-line bg-ink-900 p-2"
+                  value={slot ?? ""}
+                  onChange={(event) => setSlot(Number(event.target.value))}
+                >
+                  {heroSlots.titles.map(({ heroPosition }) => (
+                    <option key={heroPosition} value={heroPosition}>
+                      {heroPosition === 1 ? "1 · Centre" : heroPosition}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
         </FormSection>
       </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-6">
         <Button type="submit" disabled={saving}>
-          {saving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+          {saving && (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          )}
           {saving ? "Saving…" : editing ? "Save Changes" : "Add Book"}
         </Button>
 
-        <Button type="button" variant="outline" disabled={saving} onClick={() => router.back()}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={saving}
+          onClick={() => router.back()}
+        >
           Cancel
         </Button>
 
@@ -569,7 +668,9 @@ function FormSection({
       <h2 className="font-serif text-[1.0625rem] leading-snug font-medium text-[#f4f5f8]">
         {title}
       </h2>
-      {description && <p className="mt-1 text-[0.8125rem] text-fg-subtle">{description}</p>}
+      {description && (
+        <p className="mt-1 text-[0.8125rem] text-fg-subtle">{description}</p>
+      )}
 
       <div className="mt-5 flex flex-col gap-5">{children}</div>
     </section>

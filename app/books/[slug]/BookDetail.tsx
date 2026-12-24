@@ -1,16 +1,16 @@
+import { publicBook } from "@/lib/public-book";
 import type { Book } from "@prisma/client";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Bookmark, Star } from "lucide-react";
 import { BookCover, hasRealCover } from "@/components/books/BookCover";
 import { formatDate } from "@/lib/utils";
-import { Purchase } from "./Purchase";
+import { ProductReader } from "@/components/home/ProductReader";
 import s from "./book.module.css";
 
 export function BookDetail({ book }: { book: Book }) {
   const { title, author, slug, coverImage, hasDigital, hasPhysical } = book;
   const digitalLabel =
-    book.id === "preview-labour" ||
     /\.epub(?:[?#]|$)/i.test(book.digitalFileUrl ?? "")
       ? "EPUB"
       : "Ebook";
@@ -88,20 +88,7 @@ export function BookDetail({ book }: { book: Book }) {
               <p key={i}>{p}</p>
             ))}
           </div>
-          <Purchase
-            book={{
-              id: book.id,
-              title,
-              author,
-              slug,
-              coverImage,
-              hasDigital,
-              hasPhysical,
-              price: book.price,
-              stock: book.stock,
-            }}
-            digitalLabel={digitalLabel}
-          />
+          <ProductReader book={publicBook(book)}/>
           {book.longDescription && (
             <div className={s.more}>
               <details>

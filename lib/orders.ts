@@ -121,11 +121,7 @@ export async function getConfirmationOrder({
         include: ORDER_INCLUDE,
       }),
     null,
-    // In preview mode the Stripe session id is random, so show the most recent
-    // fixture order rather than the "still processing" state.
-    previewOrders(userId).find((order) => order.id === orderId) ??
-      previewOrders(userId)[0] ??
-      null,
+    null,
   );
 }
 
