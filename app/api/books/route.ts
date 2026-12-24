@@ -1,3 +1,4 @@
+import { publicBook } from "@/lib/public-book";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/admin";
@@ -13,12 +14,15 @@ function isAdmin(email?: string | null) {
 
 export async function GET() {
   const books = await prisma.book.findMany({ orderBy: { createdAt: "desc" } });
-  return NextResponse.json(books);
+  return NextResponse.json(
+    books.filter((book) => book.publishedAt <= new Date()).map(publicBook),
+  );
 }
 
 export async function POST(req: NextRequest) {
   const session = await auth();
-  if (!isAdmin(session?.user?.email)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!isAdmin(session?.user?.email))
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const { showInHero, ...data } = await req.json();
   if (data.mixamPrintLink !== undefined) {
@@ -31,7 +35,8 @@ export async function POST(req: NextRequest) {
   const slug = slugify(data.title);
 
   const hero = await resolveHeroPosition(null, showInHero === true);
-  if (!hero.ok) return NextResponse.json({ error: hero.error }, { status: 409 });
+  if (!hero.ok)
+    return NextResponse.json({ error: hero.error }, { status: 409 });
 
   const book = await prisma.book.create({
     data: {

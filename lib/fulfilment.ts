@@ -1,3 +1,4 @@
+import {absoluteUrl} from "@/lib/site"
 import { prisma } from "@/lib/prisma";
 import { sendOrderConfirmedEmail } from "@/lib/email";
 
@@ -81,8 +82,7 @@ export async function deliverDigitalOrder(orderId: string): Promise<DeliveryResu
       format: "DIGITAL",
       digitalLinks: order.items.map((item) => ({
         title: item.book.title,
-        // Guaranteed by the readiness check above.
-        url: item.book.digitalFileUrl as string,
+        url: absoluteUrl(`/api/ebooks/${item.id}`),
       })),
     });
   } catch (error) {

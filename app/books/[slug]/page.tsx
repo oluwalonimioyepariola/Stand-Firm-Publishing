@@ -1,3 +1,4 @@
+import {isEpubReady} from "@/lib/ebooks"
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -8,7 +9,7 @@ import { BookCard } from "@/components/books/BookCard";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { BookDetail } from "./BookDetail";
 
-export const revalidate = 300;
+export const dynamic="force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -66,7 +67,7 @@ export default async function BookDetailPage({ params }: Props) {
     isbn: book.isbn ?? undefined,
     datePublished: book.publishedAt.toISOString().slice(0, 10),
     offers: [
-      book.hasDigital && {
+      isEpubReady(book) && {
         "@type": "Offer",
         name: "Ebook",
         price: "0.00",

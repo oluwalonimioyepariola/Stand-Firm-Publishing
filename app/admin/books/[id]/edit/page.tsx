@@ -19,7 +19,7 @@ export default async function EditBookPage({ params }: { params: Promise<{ id: s
   // Read through `lib/queries` so the page degrades and previews like the rest
   // of the site. The catalogue is small enough that filtering here is cheaper
   // than a second code path.
-  const books = await getAllBooks();
+  const books = await getAllBooks({ includeScheduled:true });
   const book = books.find((candidate) => candidate.id === id);
 
   if (!book) notFound();

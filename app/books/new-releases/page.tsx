@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     "The newest titles from Stand Firm Publishing — recently published faith-building books by Andrew D. Umoren, in paperback and ebook.",
 };
 
-export const revalidate = 300;
+export const dynamic="force-dynamic";
 
 export default async function NewReleasesPage() {
   const [releases, everything] = await Promise.all([getNewReleases(12), getAllBooks()]);

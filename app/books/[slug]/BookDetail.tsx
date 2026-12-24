@@ -1,25 +1,20 @@
+import { publicBook } from "@/lib/public-book";
 import type { Book } from "@prisma/client";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Bookmark, Star } from "lucide-react";
 import { BookCover, hasRealCover } from "@/components/books/BookCover";
 import { formatDate } from "@/lib/utils";
-import { isPrintLink } from "@/lib/printlink";
-import { Purchase } from "./Purchase";
+import { ProductReader } from "@/components/home/ProductReader";
 import s from "./book.module.css";
 
 export function BookDetail({ book }: { book: Book }) {
-  const { title, author, slug, coverImage, hasDigital, hasPhysical } = book;
-  const digitalLabel =
-    book.id === "preview-labour" ||
-    /\.epub(?:[?#]|$)/i.test(book.digitalFileUrl ?? "")
-      ? "EPUB"
-      : "Ebook";
-  const printLink =
-    hasPhysical && isPrintLink(book.mixamPrintLink)
-      ? book.mixamPrintLink
-      : null;
-  const formats = [hasDigital && digitalLabel, printLink && "Paperback"]
+  const { title, author, slug, coverImage } = book;
+  const edition = publicBook(book);
+  const formats = [
+    edition.epubReady && "EPUB",
+    edition.mixamPrintLink && "Paperback",
+  ]
     .filter(Boolean)
     .join(", ");
   const facts = [
@@ -93,13 +88,7 @@ export function BookDetail({ book }: { book: Book }) {
               <p key={i}>{p}</p>
             ))}
           </div>
-          <Purchase
-            bookId={book.id}
-            title={title}
-            printLink={printLink}
-            hasDigital={hasDigital}
-            digitalLabel={digitalLabel}
-          />
+          <ProductReader book={edition} />
           {book.longDescription && (
             <div className={s.more}>
               <details>

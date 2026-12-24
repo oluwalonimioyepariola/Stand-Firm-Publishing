@@ -59,8 +59,9 @@ In **Admin → Books**, edit the book, enable **Paperback**, paste the product U
 from Mixam into **Mixam PrintLink** and save. Clear the field to remove the link.
 Mixam handles the purchase. Local stock and prices do not control the link.
 
-Free ebooks use `POST /api/ebooks` with a single book ID. Signed-in readers
-receive a download by email and can reopen it from My Orders.
+Free ebooks use `POST /api/ebooks` with the book ID in `download` and the
+signed-in account's `email`. The reader downloads the verified EPUB directly
+and can reopen it from My Orders. New orders also trigger email delivery.
 
 **Digital fulfilment** is in `lib/fulfilment.ts` and follows one rule: an order
 is delivered the moment it is placed *if* every title in it already has a
