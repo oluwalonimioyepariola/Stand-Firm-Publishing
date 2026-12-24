@@ -14,6 +14,7 @@ export function BookDetail({ book }: { book: Book }) {
   const formats = [
     edition.epubReady && "EPUB",
     edition.mixamPrintLink && "Paperback",
+    edition.mixamHardbackLink && "Hardback",
   ]
     .filter(Boolean)
     .join(", ");

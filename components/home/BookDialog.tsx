@@ -14,10 +14,12 @@ export type Selection = {
   step: "about" | "formats" | "ebook";
 };
 const stores = [
-  ["Amazon", "amazon.ico"],
-  ["Apple Books", "apple-books.jpg"],
-  ["Google Books", "google-books.ico"],
-];
+  ["amazonLink", "Amazon", "amazon.ico"],
+  ["appleBooksLink", "Apple Books", "apple-books.jpg"],
+  ["googleBooksLink", "Google Books", "google-books.ico"],
+  ["mixamPrintLink", "Paperback", null],
+  ["mixamHardbackLink", "Hardback", null],
+] as const;
 
 export function BookDialog({
   selection,
@@ -249,45 +251,51 @@ export function BookDialog({
                           {book.epubReady ? ebookPriceLabel() : null}
                         </strong>
                       </button>
-                      {stores.map(([name, icon]) => (
-                        <button
-                          disabled
-                          key={name}
-                          aria-label={name + " unavailable"}
-                          title={name + " unavailable"}
-                        >
-                          <span>
-                            <Image
-                              src={"/" + icon}
-                              width={24}
-                              height={24}
-                              alt=""
-                              unoptimized
-                            />
-                          </span>
-                          {name}
-                        </button>
-                      ))}
-                      {book.mixamPrintLink ? (
-                        <a
-                          href={book.mixamPrintLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label="Paperback on Mixam (opens in a new tab)"
-                        >
-                          <span>
-                            <BookMarked />
-                          </span>
-                          Paperback<strong>Mixam</strong>
-                        </a>
-                      ) : (
-                        <button disabled aria-label="Paperback unavailable">
-                          <span>
-                            <BookMarked />
-                          </span>
-                          Paperback
-                        </button>
-                      )}
+                      {stores.map(([key, name, icon]) => {
+                        const href = book[key];
+                        const content = (
+                          <>
+                            <span>
+                              {icon ? (
+                                <Image
+                                  src={"/" + icon}
+                                  width={24}
+                                  height={24}
+                                  alt=""
+                                  unoptimized
+                                />
+                              ) : (
+                                <BookMarked />
+                              )}
+                            </span>
+                            {name}
+                            {!icon && href && <strong>Mixam</strong>}
+                          </>
+                        );
+                        return href ? (
+                          <a
+                            key={key}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={
+                              name +
+                              (!icon ? " on Mixam" : "") +
+                              " (opens in a new tab)"
+                            }
+                          >
+                            {content}
+                          </a>
+                        ) : (
+                          <button
+                            key={key}
+                            disabled
+                            aria-label={name + " unavailable"}
+                          >
+                            {content}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>

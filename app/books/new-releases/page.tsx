@@ -146,6 +146,11 @@ function NewestSpread({ book }: { book: Book }) {
                   <Package className="size-4 text-fg-subtle" /> Paperback
                 </p>
               )}
+              {book.hasPhysical && isPrintLink(book.mixamHardbackLink) && (
+                <p className="flex items-center gap-2 text-sm text-fg-muted">
+                  <Package className="size-4 text-fg-subtle" /> Hardback
+                </p>
+              )}
               {book.hasDigital ? (
                 <p className="flex items-center gap-2 text-sm text-fg-muted">
                   <BookOpen aria-hidden="true" className="size-4 text-fg-subtle" />

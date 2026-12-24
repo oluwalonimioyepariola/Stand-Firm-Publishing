@@ -17,7 +17,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/ToastProvider";
 import { UploadButton } from "@/lib/uploadthing";
-import { isPrintLink } from "@/lib/printlink";
+import { linkFields, validBookLink } from "@/lib/printlink";
 import { BOOK_CATEGORIES } from "@/lib/utils";
 
 type BookFormValues = {
@@ -34,6 +34,10 @@ type BookFormValues = {
   stock: string;
   coverImage: string;
   mixamPrintLink: string;
+  mixamHardbackLink: string;
+  amazonLink: string;
+  appleBooksLink: string;
+  googleBooksLink: string;
   digitalFileUrl: string;
   hasPhysical: boolean;
   hasDigital: boolean;
@@ -61,6 +65,10 @@ function initialValues(book?: Book): BookFormValues {
     stock: book?.stock != null ? String(book.stock) : "100",
     coverImage: book?.coverImage ?? "",
     mixamPrintLink: book?.mixamPrintLink ?? "",
+    mixamHardbackLink: book?.mixamHardbackLink ?? "",
+    amazonLink: book?.amazonLink ?? "",
+    appleBooksLink: book?.appleBooksLink ?? "",
+    googleBooksLink: book?.googleBooksLink ?? "",
     digitalFileUrl: book?.digitalFileUrl ?? "",
     hasPhysical: book?.hasPhysical ?? true,
     hasDigital: book?.hasDigital ?? true,
@@ -83,7 +91,8 @@ function validate(values: BookFormValues): FormErrors {
       "Write at least a sentence — this is what appears in listings.";
   if (!values.category) errors.category = "Choose a category.";
 
-  if (values.price.trim() && !isMoney(values.price)) errors.price = "Use pounds and pence, e.g. 12.99.";
+  if (values.price.trim() && !isMoney(values.price))
+    errors.price = "Use pounds and pence, e.g. 12.99.";
 
   if (!/^\d+$/.test(values.stock.trim()))
     errors.stock = "Stock must be a whole number.";
@@ -97,10 +106,19 @@ function validate(values: BookFormValues): FormErrors {
   )
     errors.isbn = "An ISBN is 10 or 13 digits.";
 
-  if (values.mixamPrintLink.trim() && !isPrintLink(values.mixamPrintLink.trim()))
-    errors.mixamPrintLink = "Enter a Mixam PrintLink for this book.";
+  for (const { key, label } of linkFields) {
+    const link = values[key].trim();
+    if (link && !validBookLink(key, link))
+      errors[key] = "Enter a valid HTTPS link for " + label + ".";
+  }
 
-  if (!values.hasPhysical && !values.hasDigital)
+  if (
+    !values.hasPhysical &&
+    !values.hasDigital &&
+    !values.amazonLink.trim() &&
+    !values.appleBooksLink.trim() &&
+    !values.googleBooksLink.trim()
+  )
     errors.hasPhysical = "A book needs at least one edition.";
 
   return errors;
@@ -129,6 +147,10 @@ function toPayload(values: BookFormValues) {
     stock: values.stock.trim() || "0",
     coverImage: values.coverImage.trim(),
     mixamPrintLink: values.mixamPrintLink.trim() || null,
+    mixamHardbackLink: values.mixamHardbackLink.trim() || null,
+    amazonLink: values.amazonLink.trim() || null,
+    appleBooksLink: values.appleBooksLink.trim() || null,
+    googleBooksLink: values.googleBooksLink.trim() || null,
     digitalFileUrl: values.digitalFileUrl.trim() || null,
     hasPhysical: values.hasPhysical,
     hasDigital: values.hasDigital,
@@ -389,13 +411,11 @@ export function BookForm({
 
         <FormSection
           title="Pricing & formats"
-          description="Paperback prices and stock are managed on Mixam."
+          description="Mixam manages print prices and stock."
         >
           <div className="grid gap-5 sm:grid-cols-3">
             <Field>
-              <Label htmlFor="book-price">
-                Reference price (£)
-              </Label>
+              <Label htmlFor="book-price">Reference price (£)</Label>
               <Input
                 id="book-price"
                 value={values.price}
@@ -413,7 +433,6 @@ export function BookForm({
               <div className="flex h-11 items-center rounded-md border border-line bg-white/[0.02] px-3.5 text-[0.9375rem] text-fg">
                 Free
               </div>
-
             </Field>
 
             <Field>
@@ -435,7 +454,7 @@ export function BookForm({
 
           <div className="flex flex-col gap-4 border-t border-line pt-5">
             <ToggleRow
-              label="Paperback"
+              label="Print editions"
               checked={values.hasPhysical}
               onChange={(next) => set("hasPhysical", next)}
               error={errors.hasPhysical}
@@ -447,19 +466,33 @@ export function BookForm({
             />
           </div>
 
-          <Field>
-            <Label htmlFor="book-printlink">Mixam PrintLink</Label>
-            <Input
-              id="book-printlink"
-              type="url"
-              value={values.mixamPrintLink}
-              onChange={(event) => set("mixamPrintLink", event.target.value)}
-              aria-invalid={invalid("mixamPrintLink")}
-              aria-describedby="book-printlink-error"
-              placeholder="https://mixam.co.uk/print-on-demand/…"
-            />
-            <FieldError id="book-printlink-error">{errors.mixamPrintLink}</FieldError>
-          </Field>
+          <fieldset className="grid gap-5 sm:grid-cols-2">
+            <legend className="mb-3 font-semibold">Purchase links</legend>
+            {linkFields.map(({ key, label }) => (
+              <Field key={key}>
+                <Label htmlFor={"book-" + key}>{label}</Label>
+                <Input
+                  id={"book-" + key}
+                  type="url"
+                  value={values[key]}
+                  onChange={(event) => {
+                    const link = event.target.value;
+                    set(key, link);
+                    if (
+                      (key === "mixamPrintLink" ||
+                        key === "mixamHardbackLink") &&
+                      link.trim()
+                    )
+                      set("hasPhysical", true);
+                  }}
+                  aria-invalid={invalid(key)}
+                  aria-describedby={errors[key] ? key + "-error" : undefined}
+                  placeholder="https://"
+                />
+                <FieldError id={key + "-error"}>{errors[key]}</FieldError>
+              </Field>
+            ))}
+          </fieldset>
 
           {values.hasDigital && (
             <Field>

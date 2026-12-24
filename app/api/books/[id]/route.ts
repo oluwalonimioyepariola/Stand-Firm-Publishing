@@ -5,7 +5,7 @@ import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
-import { isPrintLink } from "@/lib/printlink";
+import { normalizeBookLinks } from "@/lib/printlink";
 import { revalidatePath } from "next/cache";
 import { slugify } from "@/lib/utils";
 import { deleteReplacedCover, deleteUploadedFile } from "@/lib/uploads";
@@ -37,13 +37,8 @@ export async function PUT(
 
   const { id } = await params;
   const { showInHero, moveTo, ...data } = await req.json();
-  if (data.mixamPrintLink !== undefined) {
-    const link = typeof data.mixamPrintLink === "string" ? data.mixamPrintLink.trim() : data.mixamPrintLink;
-    if (link !== null && link !== "" && !isPrintLink(link)) {
-      return NextResponse.json({ error: "Enter a Mixam PrintLink for this book." }, { status: 400 });
-    }
-    data.mixamPrintLink = link || null;
-  }
+  const linkError = normalizeBookLinks(data);
+  if (linkError) return NextResponse.json({ error: linkError }, { status: 400 });
 
   const existing = await prisma.book.findUnique({
     where: { id },

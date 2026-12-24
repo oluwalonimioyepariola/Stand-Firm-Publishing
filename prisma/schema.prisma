@@ -86,7 +86,11 @@ model Book {
   heroPosition    Int?
   hasDigital      Boolean  @default(true)
   hasPhysical     Boolean  @default(true)
-  mixamPrintLink  String?
+  mixamPrintLink      String?
+  mixamHardbackLink   String?
+  amazonLink          String?
+  appleBooksLink      String?
+  googleBooksLink     String?
   digitalFileUrl  String?  // URL of digital file (PDF etc.)
   stock           Int      @default(100)
   pages           Int?

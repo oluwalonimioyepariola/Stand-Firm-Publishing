@@ -55,9 +55,7 @@ npm run dev                        # http://localhost:3000
 Before deploying to an existing database, run `prisma/add-printlink.sql` once
 (or use the standard Prisma schema deployment below).
 
-In **Admin → Books**, edit the book, enable **Paperback**, paste the product URL
-from Mixam into **Mixam PrintLink** and save. Clear the field to remove the link.
-Mixam handles the purchase. Local stock and prices do not control the link.
+Under **Admin > Books > Purchase links**, paste separate Mixam PrintLinks for paperback and hardback. Enable **Print editions** to offer them. Amazon, Apple Books and Google Books each have an independent link. Clear a field and save to disable that destination. Mixam handles print purchases regardless of local prices and stock.
 
 Free ebooks use `POST /api/ebooks` with the book ID in `download` and the
 signed-in account's `email`. The reader downloads the verified EPUB directly

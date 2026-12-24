@@ -34,17 +34,30 @@ export function Details({
   book: Title;
   onGrab: (source: HTMLButtonElement) => void;
 }) {
-  const { title, author, description, mixamPrintLink, epubReady: hasDigital } = book;
+  const {
+    title,
+    author,
+    description,
+    mixamPrintLink,
+    mixamHardbackLink,
+    epubReady: hasDigital,
+  } = book;
   return (
     <div>
       <h3>{title}</h3>
       {author && <p className="author">by {author}</p>}
       <p className="copy">{description}</p>
-      {(mixamPrintLink || hasDigital) && (
+      {(mixamPrintLink || mixamHardbackLink || hasDigital) && (
         <dl className="options" aria-label="Book formats">
           {mixamPrintLink && (
             <div className="price">
               <dt>Paperback</dt>
+              <dd>Mixam</dd>
+            </div>
+          )}
+          {mixamHardbackLink && (
+            <div className="price">
+              <dt>Hardback</dt>
               <dd>Mixam</dd>
             </div>
           )}
