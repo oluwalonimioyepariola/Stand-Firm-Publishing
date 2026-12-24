@@ -141,8 +141,7 @@ export default async function OrderDetailPage({
                 subtotal={linesSubtotal(lines)}
                 delivery={deliveryForPlacedOrder(order.format)}
                 total={order.totalAmount}
-                totalLabel="Paid"
-                showNote={false}
+                totalLabel={order.totalAmount ? "Paid" : "Total"}
                 className="mt-6 max-w-sm border-t border-line pt-5"
               />
             </section>
@@ -209,7 +208,7 @@ export default async function OrderDetailPage({
               </section>
             )}
 
-            <section aria-labelledby="payment-heading" className="surface p-5">
+            {order.totalAmount > 0 && <section aria-labelledby="payment-heading" className="surface p-5">
               <h2 id="payment-heading" className="eyebrow-muted">
                 Payment
               </h2>
@@ -244,7 +243,7 @@ export default async function OrderDetailPage({
               <p className="mt-4 border-t border-line pt-4 text-xs leading-relaxed text-fg-subtle">
                 Card details are held by Stripe. We never see or store them.
               </p>
-            </section>
+            </section>}
 
             <section aria-labelledby="help-heading" className="surface-quiet p-5">
               <h2 id="help-heading" className="eyebrow-muted">

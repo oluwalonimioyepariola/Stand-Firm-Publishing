@@ -67,16 +67,6 @@ export default async function BookDetailPage({ params }: Props) {
     isbn: book.isbn ?? undefined,
     datePublished: book.publishedAt.toISOString().slice(0, 10),
     offers: [
-      book.hasPhysical && {
-        "@type": "Offer",
-        name: "Paperback",
-        price: book.price.toFixed(2),
-        priceCurrency: "GBP",
-        availability:
-          book.stock > 0
-            ? "https://schema.org/InStock"
-            : "https://schema.org/OutOfStock",
-      },
       isEpubReady(book) && {
         "@type": "Offer",
         name: "Ebook",

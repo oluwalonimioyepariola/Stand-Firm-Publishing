@@ -9,12 +9,13 @@ import { ProductReader } from "@/components/home/ProductReader";
 import s from "./book.module.css";
 
 export function BookDetail({ book }: { book: Book }) {
-  const { title, author, slug, coverImage, hasDigital, hasPhysical } = book;
-  const digitalLabel =
-    /\.epub(?:[?#]|$)/i.test(book.digitalFileUrl ?? "")
-      ? "EPUB"
-      : "Ebook";
-  const formats = [hasDigital && digitalLabel, hasPhysical && "Paperback"]
+  const { title, author, slug, coverImage } = book;
+  const edition = publicBook(book);
+  const formats = [
+    edition.epubReady && "EPUB",
+    edition.mixamPrintLink && "Paperback",
+    edition.mixamHardbackLink && "Hardback",
+  ]
     .filter(Boolean)
     .join(", ");
   const facts = [
@@ -88,7 +89,7 @@ export function BookDetail({ book }: { book: Book }) {
               <p key={i}>{p}</p>
             ))}
           </div>
-          <ProductReader book={publicBook(book)}/>
+          <ProductReader book={edition} />
           {book.longDescription && (
             <div className={s.more}>
               <details>

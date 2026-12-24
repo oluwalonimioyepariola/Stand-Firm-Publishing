@@ -254,7 +254,7 @@ dialog.reader::backdrop {
   .format-row {
     display: grid;
     gap: 6px;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   .format-row a,
   .format-row button {
@@ -460,16 +460,19 @@ dialog.reader::backdrop {
     border-color: var(--line);
     box-shadow: 0 6px 20px #0003;
   }
-  .sheet .format-row button:not(:disabled) {
+  .sheet .format-row :is(a, button:not(:disabled)) {
     color: var(--text);
     cursor: pointer;
   }
-  .sheet .format-row button:not(:disabled) span,
+  .sheet .format-row :is(a, button:not(:disabled)) span,
   .done-mark {
     background: var(--action);
     color: var(--ink);
   }
-  .sheet .format-row button:not(:disabled):is(:hover, :focus-visible) span {
+  .sheet
+    .format-row
+    :is(a, button:not(:disabled)):is(:hover, :focus-visible)
+    span {
     translate: 0 -3px;
   }
   .sheet .format-row button:disabled {
@@ -561,6 +564,9 @@ dialog.reader::backdrop {
   }
   .format-row > *:nth-child(4) {
     --i: 3;
+  }
+  .format-row > *:nth-child(6) {
+    --i: 5;
   }
   .format-row > *:nth-child(5) {
     --i: 4;
@@ -663,6 +669,23 @@ dialog.reader::backdrop {
       height: 40px;
     }
   }
+  @media (max-width: 550px), (min-width: 811px) and (max-width: 1000px) {
+    .format-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 10px;
+    }
+    .format-row span {
+      width: 34px;
+      height: 34px;
+    }
+    .format-row a,
+    .format-row button {
+      gap: 3px;
+    }
+    .acquire.choosing {
+      padding-top: 196px;
+    }
+  }
   @media (max-height: 540px) {
     .acquire.choosing {
       padding-top: 0;
@@ -715,6 +738,7 @@ dialog.reader .format-row strong {
   overflow-wrap: normal;
 }
 @media (max-width: 400px) {
+  dialog.reader .format-row a,
   dialog.reader .format-row button,
   dialog.reader .format-row strong {
     font-size: 10px;

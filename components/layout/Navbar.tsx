@@ -8,7 +8,6 @@ import {
   LogOut,
   Menu,
   Package,
-  ShoppingBag,
   LayoutDashboard,
   User as UserIcon,
 } from "lucide-react";
@@ -30,7 +29,6 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useCart } from "@/components/cart/CartProvider";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -44,7 +42,6 @@ const NAV = [
 export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
   const pathname = usePathname() || "/";
   const { data: session } = useSession();
-  const { itemCount, setCartOpen } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -139,21 +136,6 @@ export function Navbar({ bookPage = false }: { bookPage?: boolean }) {
         </nav>
 
         <div className="flex items-center gap-1.5">
-          {/* Cart */}
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            aria-label={`Basket${itemCount ? `, ${itemCount} item${itemCount === 1 ? "" : "s"}` : " (empty)"}`}
-            className="focus-brass relative inline-flex size-10 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-white/5 hover:text-fg"
-          >
-            <ShoppingBag className="size-[1.15rem]" />
-            {itemCount > 0 && (
-              <span className="absolute top-1.5 right-1 flex min-w-4 items-center justify-center rounded-full bg-brass-400 px-1 text-[0.625rem] font-semibold text-[#14161d] tnum">
-                {itemCount}
-              </span>
-            )}
-          </button>
-
           {/* Account */}
           {session?.user ? (
             <DropdownMenu>

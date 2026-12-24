@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/admin";
 import { resolveHeroPosition } from "@/lib/hero";
 import { prisma } from "@/lib/prisma";
+import { normalizeBookLinks } from "@/lib/printlink";
+import { revalidatePath } from "next/cache";
 import { slugify } from "@/lib/utils";
 
 function isAdmin(email?: string | null) {
@@ -23,6 +25,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const { showInHero, ...data } = await req.json();
+  const linkError = normalizeBookLinks(data);
+  if (linkError) return NextResponse.json({ error: linkError }, { status: 400 });
   const slug = slugify(data.title);
 
   const hero = await resolveHeroPosition(null, showInHero === true);
@@ -42,5 +46,6 @@ export async function POST(req: NextRequest) {
     },
   });
 
+  revalidatePath(`/books/${book.slug}`);
   return NextResponse.json(book, { status: 201 });
 }

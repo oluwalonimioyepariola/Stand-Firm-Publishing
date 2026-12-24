@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { CartDrawer } from "@/components/cart/CartDrawer";
 
 /** Admin and auth screens own their full viewport — no marketing chrome. */
 export function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -38,7 +37,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <Footer />
-      <CartDrawer />
     </>
   );
 }

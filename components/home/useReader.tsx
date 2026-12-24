@@ -13,7 +13,7 @@ export function useReader(books: Title[]) {
     select({ book, source, step });
   }
   useEffect(() => {
-    // A return from authentication or hosted checkout should reopen only this edition.
+    // A return from authentication should reopen only this edition.
     const url = new URL(location.href);
     const book = books.find((b) => b.id === url.searchParams.get("book"));
     if (!book) return;
@@ -30,7 +30,7 @@ export function useReader(books: Title[]) {
         source:
           source ??
           document.querySelector<HTMLButtonElement>("[data-product-grab]"),
-        step: step === "ebook" || step === "paperback" ? step : "formats",
+        step: step === "ebook" && book.epubReady ? step : "formats",
       });
     });
     return () => cancelAnimationFrame(frame);

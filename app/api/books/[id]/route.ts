@@ -5,6 +5,8 @@ import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
+import { normalizeBookLinks } from "@/lib/printlink";
+import { revalidatePath } from "next/cache";
 import { slugify } from "@/lib/utils";
 import { deleteReplacedCover, deleteUploadedFile } from "@/lib/uploads";
 import { resolveHeroPosition } from "@/lib/hero";
@@ -35,6 +37,8 @@ export async function PUT(
 
   const { id } = await params;
   const { showInHero, moveTo, ...data } = await req.json();
+  const linkError = normalizeBookLinks(data);
+  if (linkError) return NextResponse.json({ error: linkError }, { status: 400 });
 
   const existing = await prisma.book.findUnique({
     where: { id },
@@ -97,6 +101,7 @@ export async function PUT(
       await deleteReplacedCover(existing.coverImage, book.coverImage);
     }
 
+    revalidatePath(`/books/${book.slug}`);
     return NextResponse.json(book);
   } catch (error) {
     if (

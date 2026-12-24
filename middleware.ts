@@ -36,8 +36,7 @@ export default auth((req: AuthedRequest) => {
 
   if (
     pathname.startsWith("/orders") ||
-    pathname.startsWith("/account") ||
-    pathname === "/checkout"
+    pathname.startsWith("/account")
   ) {
     if (!user) return signInTo(pathname);
   }
@@ -46,5 +45,5 @@ export default auth((req: AuthedRequest) => {
 });
 
 export const config = {
-  matcher: ["/admin/:path*", "/orders/:path*", "/account/:path*", "/checkout"],
+  matcher: ["/admin/:path*", "/orders/:path*", "/account/:path*"],
 };

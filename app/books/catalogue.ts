@@ -18,8 +18,6 @@ export const SORT_OPTIONS = [
   { value: "oldest", label: "Oldest first" },
   { value: "title", label: "Title A–Z" },
   { value: "reverse", label: "Title Z–A" },
-  { value: "price-asc", label: "Price low to high" },
-  { value: "price-desc", label: "Price high to low" },
 ] as const;
 
 export type SortKey = (typeof SORT_OPTIONS)[number]["value"];
@@ -141,27 +139,12 @@ export function applyFilters(books: Book[], filters: CatalogueFilters): Book[] {
   const byTitle = (a: Book, b: Book) =>
     a.title.localeCompare(b.title, "en-GB") || a.id.localeCompare(b.id);
   const sorted = [...list];
-  const price = (book: Book) => book.paperback ?? (book.epubReady ? 0 : null);
-  function comparePrice(a: Book, b: Book) {
-    const left = price(a),
-      right = price(b);
-    if (left === null || right === null)
-      return Number(left === null) - Number(right === null) || byTitle(a, b);
-    return (
-      (filters.sort === "price-asc" ? 1 : -1) * (left - right) || byTitle(a, b)
-    );
-  }
-
   switch (filters.sort) {
     case "reverse":
       sorted.sort((a, b) => byTitle(b, a));
       break;
     case "title":
       sorted.sort(byTitle);
-      break;
-    case "price-asc":
-    case "price-desc":
-      sorted.sort(comparePrice);
       break;
     case "oldest":
     case "newest":

@@ -1,11 +1,9 @@
 import { ebookPriceLabel } from "@/lib/pricing";
 import { BookCover } from "@/components/books/BookCover";
-import { formatPrice } from "@/lib/utils";
 import type { Book } from "@prisma/client";
 
 export type Title = Omit<Book, "digitalFileUrl"> & {
   epubReady: boolean;
-  paperback: number | null;
 };
 
 export function Cover({
@@ -36,18 +34,31 @@ export function Details({
   book: Title;
   onGrab: (source: HTMLButtonElement) => void;
 }) {
-  const { title, author, description, paperback, epubReady: hasDigital } = book;
+  const {
+    title,
+    author,
+    description,
+    mixamPrintLink,
+    mixamHardbackLink,
+    epubReady: hasDigital,
+  } = book;
   return (
     <div>
       <h3>{title}</h3>
       {author && <p className="author">by {author}</p>}
       <p className="copy">{description}</p>
-      {(paperback !== null || hasDigital) && (
-        <dl className="options" aria-label="Book prices">
-          {paperback !== null && (
+      {(mixamPrintLink || mixamHardbackLink || hasDigital) && (
+        <dl className="options" aria-label="Book formats">
+          {mixamPrintLink && (
             <div className="price">
               <dt>Paperback</dt>
-              <dd>{formatPrice(paperback)}</dd>
+              <dd>Mixam</dd>
+            </div>
+          )}
+          {mixamHardbackLink && (
+            <div className="price">
+              <dt>Hardback</dt>
+              <dd>Mixam</dd>
             </div>
           )}
           {hasDigital && (

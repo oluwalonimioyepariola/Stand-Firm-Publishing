@@ -4,7 +4,6 @@ import { BookOpen, Package } from "lucide-react";
 import { BookCover } from "@/components/books/BookCover";
 import { cn, formatPrice } from "@/lib/utils";
 import {
-  FREE_DELIVERY_THRESHOLD,
   type DeliveryLine,
   type SummaryLine,
   deliveryValueLabel,
@@ -13,15 +12,6 @@ import {
   linesItemCount,
   linesSubtotal,
 } from "./lines";
-
-/**
- * The basket, restated. Same jacket thumbs, same "Paperback"/"Ebook" language
- * and same tabular figures as `CartDrawer`, so moving from the drawer to
- * checkout to the confirmation page never looks like a different shop.
- *
- * No hooks anywhere in this file, so it renders in server components (order
- * detail, confirmation) and client ones (checkout) alike.
- */
 
 export function FormatTag({ format }: { format: SummaryLine["format"] }) {
   const Icon = format === "DIGITAL" ? BookOpen : Package;
@@ -104,8 +94,6 @@ export function OrderTotals({
   delivery,
   total,
   totalLabel = "Total",
-  /** Off for orders already paid for — threshold advice only helps a live basket. */
-  showNote = true,
   className,
 }: {
   subtotal: number;
@@ -113,7 +101,6 @@ export function OrderTotals({
   /** Defaults to the subtotal, because postage is never added to the charge. */
   total?: number;
   totalLabel?: string;
-  showNote?: boolean;
   className?: string;
 }) {
   const due = total ?? subtotal;
@@ -144,30 +131,10 @@ export function OrderTotals({
         </span>
       </div>
 
-      {showNote && delivery.kind === "quoted-at-checkout" && (
-        <p className="text-xs leading-relaxed text-fg-subtle">
-          Postage is settled at checkout. Add{" "}
-          <span className="font-medium text-brass-300 tnum">
-            {formatPrice(delivery.shortfall)}
-          </span>{" "}
-          more for free UK delivery.
-        </p>
-      )}
-
-      {showNote && delivery.kind === "free" && (
-        <p className="text-xs leading-relaxed text-fg-subtle">
-          Free UK delivery applies to orders over{" "}
-          <span className="tnum">{formatPrice(FREE_DELIVERY_THRESHOLD)}</span>.
-        </p>
-      )}
     </div>
   );
 }
 
-/**
- * The whole right-hand column of checkout, and the items block on the
- * confirmation page.
- */
 export function OrderSummary({
   lines,
   delivery,
@@ -175,7 +142,6 @@ export function OrderSummary({
   headingId,
   total,
   totalLabel,
-  showNote,
   footer,
   className,
 }: {
@@ -185,7 +151,6 @@ export function OrderSummary({
   headingId?: string;
   total?: number;
   totalLabel?: string;
-  showNote?: boolean;
   footer?: React.ReactNode;
   className?: string;
 }) {
@@ -214,7 +179,6 @@ export function OrderSummary({
         delivery={delivery}
         total={total}
         totalLabel={totalLabel}
-        showNote={showNote}
         className="mt-5 border-t border-line pt-5"
       />
 

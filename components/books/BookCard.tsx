@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { Book } from "@prisma/client";
 import { BookCover } from "@/components/books/BookCover";
-import { formatPrice } from "@/lib/utils";
+import { isPrintLink } from "@/lib/printlink";
 import { cn } from "@/lib/utils";
 
 type CardBook = Pick<
   Book,
-  "title" | "slug" | "author" | "coverImage" | "category" | "price" | "hasDigital" | "isNewRelease"
+  "title" | "slug" | "author" | "coverImage" | "category" | "hasPhysical" | "mixamPrintLink" | "mixamHardbackLink" | "hasDigital" | "isNewRelease"
 >;
 
 export function BookCard({
@@ -47,13 +47,7 @@ export function BookCard({
           {book.title}
         </h3>
         <p className="mt-1.5 flex items-baseline gap-2 text-sm text-fg-muted">
-          <span className="tnum">{formatPrice(book.price)}</span>
-          {book.hasDigital && (
-            <>
-              <span className="text-fg-subtle">·</span>
-              <span className="text-fg-subtle">Free ebook</span>
-            </>
-          )}
+          {[book.hasPhysical && isPrintLink(book.mixamPrintLink) && "Paperback", book.hasPhysical && isPrintLink(book.mixamHardbackLink) && "Hardback", book.hasDigital && "Free ebook"].filter(Boolean).join(" · ")}
         </p>
       </div>
     </Link>

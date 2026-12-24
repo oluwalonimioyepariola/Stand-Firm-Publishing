@@ -22,7 +22,7 @@ const COLUMNS: { heading: string; links: { href: string; label: string }[] }[] =
     {
       heading: "Help",
       links: [
-        { href: "/orders", label: "Track an Order" },
+        { href: "/orders", label: "My Orders" },
         { href: "/delivery", label: "Delivery & Returns" },
         { href: "/contact", label: "Contact" },
         { href: "/privacy", label: "Privacy" },

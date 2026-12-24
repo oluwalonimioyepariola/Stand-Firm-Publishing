@@ -1,9 +1,14 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { Cover, type Title } from "@/components/home/Book";
 import { ebookPriceLabel } from "@/lib/pricing";
-import { formatPrice } from "@/lib/utils";
 import styles from "./LibraryShelf.module.css";
 
 type Props = {
@@ -169,14 +174,17 @@ export function LibraryShelf({ books, onPick, compact = false }: Props) {
     compact,
   );
   const rows = Math.max(1, Math.ceil(books.length / columns));
-  const point = useCallback((index: number) => {
-    const row = Math.floor(index / columns);
-    const count = Math.min(columns, books.length - row * columns);
-    return {
-      x: ((index % columns) + (columns - count) / 2) * cell,
-      y: row * step,
-    };
-  }, [columns, books.length, cell, step]);
+  const point = useCallback(
+    (index: number) => {
+      const row = Math.floor(index / columns);
+      const count = Math.min(columns, books.length - row * columns);
+      return {
+        x: ((index % columns) + (columns - count) / 2) * cell,
+        y: row * step,
+      };
+    },
+    [columns, books.length, cell, step],
+  );
   const active = books.findIndex((book) => book.id === (hover ?? focus));
   const light = point(Math.max(0, active));
 
@@ -267,8 +275,9 @@ export function LibraryShelf({ books, onPick, compact = false }: Props) {
       {collection.all.map((book, index) => {
         const shown = index < books.length;
         const { x, y } = point(index);
-        const price = [
-          book.paperback !== null && formatPrice(book.paperback),
+        const formats = [
+          book.mixamPrintLink && "Paperback",
+          book.mixamHardbackLink && "Hardback",
           book.hasDigital && book.epubReady && ebookPriceLabel() + " ebook",
         ]
           .filter(Boolean)
@@ -303,7 +312,14 @@ export function LibraryShelf({ books, onPick, compact = false }: Props) {
             {!compact && (
               <figcaption>
                 <span>{book.title}</span>
-                <small>{price || "Unavailable"}</small>
+                <small>
+                  {formats ||
+                    (book.amazonLink ||
+                    book.appleBooksLink ||
+                    book.googleBooksLink
+                      ? "View stores"
+                      : "Unavailable")}
+                </small>
               </figcaption>
             )}
           </figure>

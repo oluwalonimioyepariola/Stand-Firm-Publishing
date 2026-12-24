@@ -40,7 +40,7 @@ function buildSteps(order: OrderWithDetail): Step[] {
       order.status === "DELIVERED"
         ? `${digital ? "Emailed" : "Delivered"} ${formatDate(order.digitalSentAt ?? order.updatedAt)}`
         : digital
-          ? "Emailed as soon as payment clears"
+          ? "Your download link will arrive by email"
           : "Royal Mail 48 after dispatch",
     CANCELLED: "",
   };

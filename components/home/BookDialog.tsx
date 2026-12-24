@@ -4,21 +4,22 @@ import { Cover, type Title } from "./Book";
 import { ChevronDown, Download, BookMarked } from "lucide-react";
 import Image from "next/image";
 import { theme } from "./theme";
-import { formatPrice } from "@/lib/utils";
 import { ebookPriceLabel } from "@/lib/pricing";
-import { CheckoutStep } from "@/components/commerce/CheckoutStep";
+import { EbookStep } from "@/components/commerce/EbookStep";
 import "./reader.css";
 
 export type Selection = {
   book: Title;
   source: HTMLButtonElement | null;
-  step: "about" | "formats" | "ebook" | "paperback";
+  step: "about" | "formats" | "ebook";
 };
 const stores = [
-  ["Amazon", "amazon.ico"],
-  ["Apple Books", "apple-books.jpg"],
-  ["Google Books", "google-books.ico"],
-];
+  ["amazonLink", "Amazon", "amazon.ico"],
+  ["appleBooksLink", "Apple Books", "apple-books.jpg"],
+  ["googleBooksLink", "Google Books", "google-books.ico"],
+  ["mixamPrintLink", "Paperback", null],
+  ["mixamHardbackLink", "Hardback", null],
+] as const;
 
 export function BookDialog({
   selection,
@@ -201,8 +202,8 @@ export function BookDialog({
               <h3 id="book-title">{book.title}</h3>
               <p className="author">by {book.author}</p>
             </div>
-            {step === "ebook" || step === "paperback" ? (
-              <CheckoutStep book={book} edition={step} onBack={back} />
+            {step === "ebook" ? (
+              <EbookStep book={book} onBack={back} />
             ) : (
               <>
                 <div
@@ -250,46 +251,51 @@ export function BookDialog({
                           {book.epubReady ? ebookPriceLabel() : null}
                         </strong>
                       </button>
-                      {stores.map(([name, icon]) => (
-                        <button
-                          disabled
-                          key={name}
-                          aria-label={name + " unavailable"}
-                          title={name + " unavailable"}
-                        >
-                          <span>
-                            <Image
-                              src={"/" + icon}
-                              width={24}
-                              height={24}
-                              alt=""
-                              unoptimized
-                            />
-                          </span>
-                          {name}
-                        </button>
-                      ))}
-                      <button
-                        aria-label={
-                          book.paperback === null
-                            ? "Paperback unavailable"
-                            : undefined
-                        }
-                        disabled={book.paperback === null}
-                        onClick={() => setStep("paperback")}
-                      >
-                        <span>
-                          <BookMarked />
-                        </span>
-                        Paperback
-                        <strong>
-                          {book.paperback === null
-                            ? book.hasPhysical
-                              ? "Out of stock"
-                              : null
-                            : formatPrice(book.paperback)}
-                        </strong>
-                      </button>
+                      {stores.map(([key, name, icon]) => {
+                        const href = book[key];
+                        const content = (
+                          <>
+                            <span>
+                              {icon ? (
+                                <Image
+                                  src={"/" + icon}
+                                  width={24}
+                                  height={24}
+                                  alt=""
+                                  unoptimized
+                                />
+                              ) : (
+                                <BookMarked />
+                              )}
+                            </span>
+                            {name}
+                            {!icon && href && <strong>Mixam</strong>}
+                          </>
+                        );
+                        return href ? (
+                          <a
+                            key={key}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={
+                              name +
+                              (!icon ? " on Mixam" : "") +
+                              " (opens in a new tab)"
+                            }
+                          >
+                            {content}
+                          </a>
+                        ) : (
+                          <button
+                            key={key}
+                            disabled
+                            aria-label={name + " unavailable"}
+                          >
+                            {content}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
