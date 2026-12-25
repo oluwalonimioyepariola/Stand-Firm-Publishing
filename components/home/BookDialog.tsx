@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Cover, type Title } from "./Book";
+import { linkFields } from "@/lib/printlink";
+import { Cover, hasOptions, type Title } from "./Book";
 
 import { ChevronDown, Download, BookMarked } from "lucide-react";
 import Image from "next/image";
@@ -14,11 +15,23 @@ export type Selection = {
   source: HTMLButtonElement | null;
   step: "about" | "formats" | "ebook" | "paperback";
 };
-const stores = [
-  ["Amazon", "amazon.ico"],
-  ["Apple Books", "apple-books.jpg"],
-  ["Google Books", "google-books.ico"],
-];
+const icons: Partial<Record<(typeof linkFields)[number]["key"], string>> = {
+  amazonLink: "amazon.ico",
+  appleBooksLink: "apple-books.jpg",
+  googleBooksLink: "google-books.ico",
+};
+
+function trackClick(bookId: string, provider: string) {
+  if (!globalThis.crypto?.randomUUID) return;
+  void fetch("/api/book-events/click", {
+    method: "POST",
+    keepalive: true,
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: crypto.randomUUID(), bookId, provider }),
+  }).catch(() => {});
+}
 
 export function BookDialog({
   selection,
@@ -30,7 +43,7 @@ export function BookDialog({
   const ref = useRef<HTMLDialogElement>(null);
   const dismiss = useRef(() => {});
   const { source, book } = selection;
-  const [step, setStep] = useState(selection.step);
+  const [step, setStep] = useState(hasOptions(book) ? selection.step : "about");
   const choosing = step === "formats";
   const grab = useRef<HTMLButtonElement>(null);
   function back() {
@@ -199,6 +212,8 @@ export function BookDialog({
             </div>
             <div className="identity">
               <h3 id="book-title">{book.title}</h3>
+              {book.subtitle && <p>{book.subtitle}</p>}
+              {book.isFeatured && <small>Featured</small>}
               <p className="author">by {book.author}</p>
             </div>
             {step === "ebook" || step === "paperback" ? (
@@ -218,81 +233,82 @@ export function BookDialog({
                       <p key={i}>{p}</p>
                     ))}
                 </div>
-                <div className={"acquire" + (choosing ? " choosing" : "")}>
-                  <button
-                    ref={grab}
-                    className="grab"
-                    aria-expanded={choosing}
-                    aria-controls="editions"
-                    onClick={() => setStep(choosing ? "about" : "formats")}
-                  >
-                    Grab your copy <ChevronDown />
-                  </button>
-                  <div
-                    id="editions"
-                    role="group"
-                    aria-label="Book formats"
-                    inert={!choosing}
-                  >
-                    <div className="format-row">
-                      <button
-                        disabled={!book.epubReady}
-                        aria-label={
-                          book.epubReady ? "Free E-Book" : "E-Book unavailable"
-                        }
-                        onClick={() => setStep("ebook")}
-                      >
-                        <span>
-                          <Download />
-                        </span>
-                        E-Book
-                        <strong>
-                          {book.epubReady ? ebookPriceLabel() : null}
-                        </strong>
-                      </button>
-                      {stores.map(([name, icon]) => (
-                        <button
-                          disabled
-                          key={name}
-                          aria-label={name + " unavailable"}
-                          title={name + " unavailable"}
-                        >
-                          <span>
-                            <Image
-                              src={"/" + icon}
-                              width={24}
-                              height={24}
-                              alt=""
-                              unoptimized
-                            />
-                          </span>
-                          {name}
-                        </button>
-                      ))}
-                      <button
-                        aria-label={
-                          book.paperback === null
-                            ? "Paperback unavailable"
-                            : undefined
-                        }
-                        disabled={book.paperback === null}
-                        onClick={() => setStep("paperback")}
-                      >
-                        <span>
-                          <BookMarked />
-                        </span>
-                        Paperback
-                        <strong>
-                          {book.paperback === null
-                            ? book.hasPhysical
-                              ? "Out of stock"
-                              : null
-                            : formatPrice(book.paperback)}
-                        </strong>
-                      </button>
+                {hasOptions(book) ? (
+                  <div className={"acquire" + (choosing ? " choosing" : "")}>
+                    <button
+                      ref={grab}
+                      className="grab"
+                      aria-expanded={choosing}
+                      aria-controls="editions"
+                      onClick={() => setStep(choosing ? "about" : "formats")}
+                    >
+                      Grab your copy <ChevronDown />
+                    </button>
+                    <div
+                      id="editions"
+                      role="group"
+                      aria-label="Book formats"
+                      inert={!choosing}
+                    >
+                      <div className="format-row">
+                        {book.epubReady && (
+                          <button onClick={() => setStep("ebook")}>
+                            <span>
+                              <Download />
+                            </span>
+                            E-Book <strong>{ebookPriceLabel()}</strong>
+                          </button>
+                        )}
+                        {book.paperback !== null && (
+                          <button onClick={() => setStep("paperback")}>
+                            <span>
+                              <BookMarked />
+                            </span>
+                            Paperback{" "}
+                            <strong>{formatPrice(book.paperback)}</strong>
+                          </button>
+                        )}
+                        {linkFields.map(({ key, label }) => {
+                          const url = book[key];
+                          if (!url) return null;
+                          const icon = icons[key];
+                          return (
+                            <a
+                              key={key}
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={label + " (opens in a new tab)"}
+                              onClick={() => trackClick(book.id, key)}
+                              onAuxClick={(event) => {
+                                if (event.button === 1)
+                                  trackClick(book.id, key);
+                              }}
+                            >
+                              <span>
+                                {icon ? (
+                                  <Image
+                                    src={"/" + icon}
+                                    width={24}
+                                    height={24}
+                                    alt=""
+                                    unoptimized
+                                  />
+                                ) : (
+                                  <BookMarked />
+                                )}
+                              </span>
+                              {icon ? label : label.split(" (")[0]}
+                              {!icon && <strong>Mixam</strong>}
+                            </a>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
-                </div>
+                ) : (
+                  <p className="acquire">Currently unavailable</p>
+                )}
               </>
             )}
           </article>

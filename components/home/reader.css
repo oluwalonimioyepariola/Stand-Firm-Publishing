@@ -720,3 +720,31 @@ dialog.reader .format-row strong {
     font-size: 10px;
   }
 }
+
+/* Allow any combination of direct and external editions to occupy normal flow. */
+dialog.reader .sheet .acquire.choosing {
+  padding-top: 0;
+  max-height: 46dvh;
+  overflow: auto;
+}
+dialog.reader .sheet .choosing #editions {
+  position: relative;
+  bottom: auto;
+  margin-top: 10px;
+}
+dialog.reader .sheet .format-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 6px;
+}
+dialog.reader .sheet .format-row > * {
+  flex: 1 0 72px;
+  max-width: 108px;
+  color: var(--text);
+  text-decoration: none;
+}
+dialog.reader .sheet .format-row a span {
+  background: var(--action);
+  color: var(--ink);
+}

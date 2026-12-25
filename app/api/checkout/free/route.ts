@@ -1,6 +1,7 @@
+import { publishedBooks } from "@/lib/queries";
 import { z } from "zod";
 import { after } from "next/server";
-import { ebookAttachment, isEpubReady } from "@/lib/ebooks";
+import { ebookAttachment, isEpubReady, recordEpubResponse } from "@/lib/ebooks";
 import { EBOOK_IS_FREE, EBOOK_PRICE } from "@/lib/pricing";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest) {
           { status: 502 },
         );
       // Serialize retries for this account, including requests from another tab.
-      const orderId = await prisma.$transaction(async (tx) => {
+      const result = await prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
         const current = await tx.book.findUnique({ where: { id: bookId } });
         if (
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
           },
           select: { id: true },
         });
-        if (entitlement) return null;
+        if (entitlement) return { orderId: null, itemId: entitlement.id };
         const order = await tx.order.create({
           data: {
             userId,
@@ -87,15 +88,17 @@ export async function POST(req: NextRequest) {
               },
             },
           },
-          select: { id: true },
+          select: { id: true, items: { select: { id: true } } },
         });
-        return order.id;
+        return { orderId: order.id, itemId: order.items[0].id };
       });
-      if (orderId === false)
+      if (result === false)
         return NextResponse.json(
           { error: "The edition changed. Refresh and try again." },
           { status: 409 },
         );
+      const { orderId, itemId } = result;
+      await recordEpubResponse(bookId, itemId, attachment);
       if (orderId)
         after(async () => {
           await deliverDigitalOrder(orderId);
@@ -125,14 +128,14 @@ export async function POST(req: NextRequest) {
     }
 
     const ids = [...new Set(items.map((item) => item.bookId))];
-    const available = await prisma.book.count({
+    const available = await prisma.book.findMany({
       where: {
         id: { in: ids },
+        ...publishedBooks(),
         hasDigital: true,
-        publishedAt: { lte: new Date() },
       },
     });
-    if (available !== ids.length) {
+    if (available.length !== ids.length || !available.every(isEpubReady)) {
       return NextResponse.json(
         { error: "An ebook in your basket is unavailable." },
         { status: 400 },
@@ -160,8 +163,7 @@ export async function POST(req: NextRequest) {
       select: { id: true },
     });
 
-    // Delivered now if every title already has a download link; otherwise the
-    // order waits, unsent, until the admin uploads the file and presses send.
+    // Email issuance is separate from a verified request for the file.
     const delivery = await deliverDigitalOrder(order.id);
 
     return NextResponse.json({ orderId: order.id, delivered: delivery.sent });

@@ -1,3 +1,5 @@
+import { publishedBooks } from "@/lib/queries";
+import { isEpubReady } from "@/lib/ebooks";
 import { prisma } from "@/lib/prisma";
 import { deliverySchema } from "@/lib/paperback";
 import { SHIPPING_COUNTRIES } from "@/components/commerce/countries";
@@ -31,7 +33,7 @@ export async function POST(req: NextRequest) {
     const isPhysical = items.some((i) => i.format === "PHYSICAL");
     const ids = items.map((i) => i.bookId);
     const records = await prisma.book.findMany({
-      where: { id: { in: ids }, publishedAt: { lte: new Date() } },
+      where: { id: { in: ids }, ...publishedBooks() },
     });
     if (records.length !== items.length)
       return NextResponse.json(
@@ -43,9 +45,10 @@ export async function POST(req: NextRequest) {
       if (
         item.format === "PHYSICAL"
           ? !record.hasPhysical ||
+            record.price <= 0 ||
             record.stock < item.quantity ||
             record.price !== item.price
-          : !record.hasDigital || item.price !== normaliseGift(item.price)
+          : !isEpubReady(record) || item.price !== normaliseGift(item.price)
       ) {
         return NextResponse.json(
           { error: "Price or availability changed. Refresh and try again." },

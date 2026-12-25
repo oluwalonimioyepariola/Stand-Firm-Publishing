@@ -67,7 +67,7 @@ export default async function BookDetailPage({ params }: Props) {
     isbn: book.isbn ?? undefined,
     datePublished: book.publishedAt.toISOString().slice(0, 10),
     offers: [
-      book.hasPhysical && {
+      book.hasPhysical && book.price > 0 && {
         "@type": "Offer",
         name: "Paperback",
         price: book.price.toFixed(2),
@@ -91,7 +91,7 @@ export default async function BookDetailPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
       <BookDetail key={book.id} book={book} />

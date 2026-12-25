@@ -59,7 +59,9 @@ export function toSearchParams(
 
 /** The categories actually present in the catalogue, "All" first. */
 export function categoriesOf(books: { category: string }[]): string[] {
-  const present = Array.from(new Set(books.map((book) => book.category)));
+  const present = Array.from(
+    new Set(books.map((book) => book.category).filter(Boolean)),
+  );
   present.sort((a, b) => a.localeCompare(b, "en-GB"));
   return [ALL_CATEGORIES, ...present];
 }
@@ -119,6 +121,8 @@ export function isFiltered(filters: CatalogueFilters): boolean {
 function matches(book: Book, needle: string): boolean {
   return (
     book.title.toLowerCase().includes(needle) ||
+    book.subtitle?.toLowerCase().includes(needle) ||
+    book.isbn?.toLowerCase().includes(needle) ||
     book.author.toLowerCase().includes(needle) ||
     book.category.toLowerCase().includes(needle) ||
     book.description.toLowerCase().includes(needle) ||

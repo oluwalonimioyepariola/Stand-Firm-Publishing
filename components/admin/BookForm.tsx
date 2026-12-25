@@ -1,707 +1,708 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { Book } from "@prisma/client";
-
-import { MAX_HERO_BOOKS, type HeroSlotSummary } from "@/lib/hero";
-import { Loader2, Trash2 } from "lucide-react";
-
-import { ToggleField } from "@/components/admin/ToggleField";
+import { ArrowUpRight, ChevronDown, Sparkles, Star, X } from "lucide-react";
+import { CategoryManager } from "./CategoryManager";
+import { slotLabel } from "./CatalogueHero";
+import { EditorUpload } from "./EditorUpload";
 import { BookCover } from "@/components/books/BookCover";
-import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldHint } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
+import { ReleaseBackground } from "@/components/home/ReleaseBackground";
+import { theme } from "@/components/home/theme";
 import { useToast } from "@/components/ui/ToastProvider";
-import { UploadButton } from "@/lib/uploadthing";
-import { BOOK_CATEGORIES } from "@/lib/utils";
+import { linkFields, validBookLink } from "@/lib/printlink";
+import s from "./BookForm.module.css";
 
-type BookFormValues = {
-  title: string;
-  author: string;
-  description: string;
-  longDescription: string;
-  category: string;
-  tags: string;
-  isbn: string;
-  pages: string;
-  price: string;
-  publishedAt: string;
-  stock: string;
-  coverImage: string;
-  digitalFileUrl: string;
-  hasPhysical: boolean;
-  hasDigital: boolean;
-  isNewRelease: boolean;
-  isFeatured: boolean;
-  showInHero: boolean;
+type LinkKey = (typeof linkFields)[number]["key"];
+type RecordData = Pick<
+  Book,
+  | LinkKey
+  | "id"
+  | "title"
+  | "subtitle"
+  | "author"
+  | "description"
+  | "category"
+  | "isbn"
+  | "language"
+  | "publishedAt"
+  | "coverImage"
+  | "releaseBackground"
+  | "extraImages"
+  | "isFeatured"
+  | "isNewRelease"
+  | "visibility"
+  | "heroPosition"
+  | "updatedAt"
+> & { hasFile: boolean };
+type Category = { id: string; name: string };
+type Props = {
+  book?: RecordData;
+  lineup: { id: string; title: string }[];
+  capacity: number;
+  categories: Category[];
 };
 
-type FormErrors = Partial<Record<keyof BookFormValues, string>>;
-
-function initialValues(book?: Book): BookFormValues {
+function initial(book?: RecordData) {
   return {
     title: book?.title ?? "",
-    author: book?.author ?? "Andrew D. Umoren",
+    subtitle: book?.subtitle ?? "",
+    author: book?.author ?? "",
+    category: book?.category ?? "",
     description: book?.description ?? "",
-    longDescription: book?.longDescription ?? "",
-    category: book?.category ?? BOOK_CATEGORIES[0],
-    tags: (book?.tags ?? []).join(", "),
     isbn: book?.isbn ?? "",
-    pages: book?.pages != null ? String(book.pages) : "",
-    price: book?.price != null ? String(book.price) : "",
-    publishedAt: book
-      ? new Date(book.publishedAt).toISOString().slice(0, 16)
-      : "",
-    stock: book?.stock != null ? String(book.stock) : "100",
+    language: book?.language ?? "",
+    publishedAt: book?.publishedAt.toISOString().slice(0, 16) ?? "",
     coverImage: book?.coverImage ?? "",
-    digitalFileUrl: book?.digitalFileUrl ?? "",
-    hasPhysical: book?.hasPhysical ?? true,
-    hasDigital: book?.hasDigital ?? true,
-    isNewRelease: book?.isNewRelease ?? false,
+    releaseBackground: book?.releaseBackground ?? null,
+    extraImages: book?.extraImages ?? [],
+    digitalFileUrl: undefined as string | null | undefined,
     isFeatured: book?.isFeatured ?? false,
-    showInHero: book?.heroPosition != null,
+    isNewRelease: book?.isNewRelease ?? false,
+    heroPosition: book?.heroPosition ?? null,
+    ...(Object.fromEntries(
+      linkFields.map(({ key }) => [key, book?.[key] ?? ""]),
+    ) as Record<LinkKey, string>),
   };
 }
+type Values = ReturnType<typeof initial>;
+type Errors = Partial<Record<keyof Values, string>>;
+const linkName = (label: string) => label.split(" (")[0];
 
-function isMoney(value: string): boolean {
-  return /^\d+(\.\d{1,2})?$/.test(value.trim());
-}
-
-function validate(values: BookFormValues): FormErrors {
-  const errors: FormErrors = {};
-
-  if (values.title.trim().length < 2) errors.title = "Give the book a title.";
-  if (values.description.trim().length < 20)
-    errors.description =
-      "Write at least a sentence — this is what appears in listings.";
-  if (!values.category) errors.category = "Choose a category.";
-
-  if (!values.price.trim()) errors.price = "A physical price is required.";
-  else if (!isMoney(values.price))
-    errors.price = "Use pounds and pence, e.g. 12.99.";
-
-  if (!/^\d+$/.test(values.stock.trim()))
-    errors.stock = "Stock must be a whole number.";
-
-  if (values.pages.trim() && !/^\d+$/.test(values.pages.trim()))
-    errors.pages = "Pages must be a whole number.";
-
-  if (
-    values.isbn.trim() &&
-    values.isbn.trim().replace(/[\s-]/g, "").length < 10
-  )
-    errors.isbn = "An ISBN is 10 or 13 digits.";
-
-  if (!values.hasPhysical && !values.hasDigital)
-    errors.hasPhysical = "A book needs at least one edition.";
-
-  return errors;
-}
-
-/** The payload the existing `/api/books` routes expect. */
-function toPayload(values: BookFormValues) {
-  return {
-    title: values.title.trim(),
-    author: values.author.trim() || "Andrew D. Umoren",
-    description: values.description.trim(),
-    longDescription: values.longDescription.trim() || null,
-    category: values.category,
-    tags: values.tags
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean),
-    isbn: values.isbn.trim() || null,
-    pages: values.pages.trim() || null,
-    price: values.price.trim(),
-    // Ebooks are free; the column is left as-is rather than charged.
-    digitalPrice: null,
-    publishedAt: values.publishedAt
-      ? new Date(values.publishedAt + "Z").toISOString()
-      : undefined,
-    stock: values.stock.trim() || "0",
-    coverImage: values.coverImage.trim(),
-    digitalFileUrl: values.digitalFileUrl.trim() || null,
-    hasPhysical: values.hasPhysical,
-    hasDigital: values.hasDigital,
-    isNewRelease: values.isNewRelease,
-    isFeatured: values.isFeatured,
-    showInHero: values.showInHero,
-  };
-}
-
-async function readError(response: Response): Promise<string> {
-  try {
-    const body: unknown = await response.json();
-    if (body && typeof body === "object" && "error" in body) {
-      const message = (body as { error?: unknown }).error;
-      if (typeof message === "string") return message;
-    }
-  } catch {
-    // no JSON body — fall through to the status text
-  }
-  return response.statusText || "The book could not be saved.";
-}
-
-/**
- * One form for both creating and editing. Sectioned, single column, validated
- * in the browser before it ever hits the API.
- */
-export function BookForm({
-  book,
-  heroSlots,
-}: {
-  book?: Book;
-  heroSlots: HeroSlotSummary;
-}) {
-  const router = useRouter();
-  const { toast } = useToast();
-
-  const [values, setValues] = useState<BookFormValues>(() =>
-    initialValues(book),
-  );
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [saving, setSaving] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  const editing = Boolean(book);
-  const [slot, setSlot] = useState(book?.heroPosition ?? null);
-
-  const alreadyOnHero = book?.heroPosition != null;
-  const heroFull = !alreadyOnHero && heroSlots.remaining === 0;
-  const heroHint = alreadyOnHero
-    ? `Currently in slot ${book?.heroPosition} of ${MAX_HERO_BOOKS}. Turning this off promotes the others.`
-    : heroFull
-      ? `All ${MAX_HERO_BOOKS} hero places are taken by ${heroSlots.titles
-          .map((entry) => entry.title)
-          .join(", ")}. Remove one to free a place.`
-      : `${heroSlots.remaining} of ${MAX_HERO_BOOKS} places left on the hero.`;
-
-  function set<K extends keyof BookFormValues>(
-    key: K,
-    value: BookFormValues[K],
-  ) {
-    setValues((previous) => ({ ...previous, [key]: value }));
-    if (submitted) {
-      setErrors((previous) => {
-        const next = { ...previous };
-        delete next[key];
-        return next;
-      });
-    }
-  }
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitted(true);
-
-    const found = validate(values);
-    setErrors(found);
-    if (Object.keys(found).length > 0) {
-      toast("Some fields need attention.", "error");
-      const firstInvalid = document.querySelector<HTMLElement>(
-        "[aria-invalid='true']",
-      );
-      firstInvalid?.focus();
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const response = await fetch(
-        editing ? `/api/books/${book?.id}` : "/api/books",
-        {
-          method: editing ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...toPayload(values),
-            ...(book &&
-            values.publishedAt ===
-              new Date(book.publishedAt).toISOString().slice(0, 16)
-              ? { publishedAt: undefined }
-              : {}),
-            ...(alreadyOnHero &&
-            values.showInHero &&
-            slot !== book?.heroPosition
-              ? { moveTo: slot }
-              : {}),
-          }),
-        },
-      );
-
-      if (!response.ok) throw new Error(await readError(response));
-
-      toast(
-        editing ? "Book updated." : "Book added to the catalogue.",
-        "success",
-      );
-      router.push("/admin/books");
-      router.refresh();
-    } catch (error) {
-      toast(
-        error instanceof Error ? error.message : "The book could not be saved.",
-        "error",
-      );
-      setSaving(false);
-    }
-  }
-
-  const invalid = (key: keyof BookFormValues) =>
-    errors[key] ? true : undefined;
-
+function Preview({ values: v }: { values: Values }) {
+  const [failed, setFailed] = useState("");
+  const stage = useRef<HTMLDivElement>(null);
   return (
-    <form onSubmit={handleSubmit} noValidate className="max-w-[46rem]">
-      <p className="mb-6 text-[0.8125rem] text-fg-subtle">
-        Fields marked with an <span className="text-brass-400">asterisk</span>{" "}
-        are required. Everything else can be filled in later.
-      </p>
-
-      <div className="flex flex-col gap-8">
-        <FormSection
-          title="Details"
-          description="What the book is, and how it is filed in the catalogue."
-        >
-          <Field>
-            <Label htmlFor="book-title">
-              Title <RequiredMark />
-            </Label>
-            <Input
-              id="book-title"
-              value={values.title}
-              onChange={(event) => set("title", event.target.value)}
-              aria-invalid={invalid("title")}
-              aria-describedby={errors.title ? "book-title-error" : undefined}
-              placeholder="The Double-Minded Man"
-              required
-            />
-            <FieldError id="book-title-error">{errors.title}</FieldError>
-          </Field>
-
-          <Field>
-            <Label htmlFor="book-author">Author</Label>
-            <Input
-              id="book-author"
-              value={values.author}
-              onChange={(event) => set("author", event.target.value)}
-            />
-          </Field>
-
-          <Field>
-            <Label htmlFor="book-description">
-              Short description <RequiredMark />
-            </Label>
-            <Textarea
-              id="book-description"
-              value={values.description}
-              onChange={(event) => set("description", event.target.value)}
-              aria-invalid={invalid("description")}
-              aria-describedby={
-                errors.description ? "book-description-error" : undefined
-              }
-              placeholder="One or two sentences, shown on catalogue cards."
-              required
-            />
-            <FieldHint>
-              Appears on the catalogue grid and in search results.
-            </FieldHint>
-            <FieldError id="book-description-error">
-              {errors.description}
-            </FieldError>
-          </Field>
-
-          <Field>
-            <Label htmlFor="book-long-description">Full description</Label>
-            <Textarea
-              id="book-long-description"
-              value={values.longDescription}
-              onChange={(event) => set("longDescription", event.target.value)}
-              className="min-h-40"
-              placeholder="The full blurb for the book's own page."
-            />
-          </Field>
-
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field>
-              <Label htmlFor="book-category">
-                Category <RequiredMark />
-              </Label>
-              <Select
-                id="book-category"
-                value={values.category}
-                onChange={(event) => set("category", event.target.value)}
-                aria-invalid={invalid("category")}
-              >
-                {BOOK_CATEGORIES.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </Select>
-              <FieldError>{errors.category}</FieldError>
-            </Field>
-
-            <Field>
-              <Label htmlFor="book-tags">Tags</Label>
-              <Input
-                id="book-tags"
-                value={values.tags}
-                onChange={(event) => set("tags", event.target.value)}
-                placeholder="Biblical Truth, Discipleship"
-              />
-              <FieldHint>Comma separated.</FieldHint>
-            </Field>
-
-            <Field>
-              <Label htmlFor="book-isbn">ISBN</Label>
-              <Input
-                id="book-isbn"
-                value={values.isbn}
-                onChange={(event) => set("isbn", event.target.value)}
-                aria-invalid={invalid("isbn")}
-                inputMode="numeric"
-                placeholder="978-1-3999-0000-0"
-              />
-              <FieldError>{errors.isbn}</FieldError>
-            </Field>
-
-            <Field>
-              <Label htmlFor="book-pages">Pages</Label>
-              <Input
-                id="book-pages"
-                value={values.pages}
-                onChange={(event) => set("pages", event.target.value)}
-                aria-invalid={invalid("pages")}
-                inputMode="numeric"
-                placeholder="182"
-              />
-              <FieldError>{errors.pages}</FieldError>
-            </Field>
+    <section className={s.preview} aria-label="New Releases preview">
+      <small>New Releases preview</small>
+      <div key={v.coverImage} ref={stage} className={s.stage}>
+        <ReleaseBackground src={v.releaseBackground} />
+        {v.coverImage && failed !== v.coverImage ? (
+          <Image
+            src={v.coverImage}
+            alt="Book cover"
+            width={200}
+            height={280}
+            sizes="160px"
+            className={s.jacket}
+            onLoad={(e) => {
+              if (stage.current) theme(stage.current, e.currentTarget);
+            }}
+            onError={() => setFailed(v.coverImage)}
+          />
+        ) : (
+          <div className={s.fallback}>
+            <BookCover title={v.title || "Book title"} author={v.author} />
           </div>
-        </FormSection>
-
-        <FormSection
-          title="Pricing & formats"
-          description="Prices are in pounds. Stock only applies to the paperback."
-        >
-          <div className="grid gap-5 sm:grid-cols-3">
-            <Field>
-              <Label htmlFor="book-price">
-                Physical price (£) <RequiredMark />
-              </Label>
-              <Input
-                id="book-price"
-                value={values.price}
-                onChange={(event) => set("price", event.target.value)}
-                aria-invalid={invalid("price")}
-                aria-describedby={errors.price ? "book-price-error" : undefined}
-                inputMode="decimal"
-                placeholder="12.99"
-                required
-              />
-              <FieldError id="book-price-error">{errors.price}</FieldError>
-            </Field>
-
-            <Field>
-              <Label>Ebook price</Label>
-              <div className="flex h-11 items-center rounded-md border border-line bg-white/[0.02] px-3.5 text-[0.9375rem] text-fg">
-                Free
-              </div>
-              <FieldHint>
-                Every ebook is free to download. Readers can add an optional
-                gift at checkout, which is charged instead of a cover price.
-              </FieldHint>
-            </Field>
-
-            <Field>
-              <Label htmlFor="book-stock">
-                Stock <RequiredMark />
-              </Label>
-              <Input
-                id="book-stock"
-                value={values.stock}
-                onChange={(event) => set("stock", event.target.value)}
-                aria-invalid={invalid("stock")}
-                inputMode="numeric"
-                placeholder="100"
-              />
-              <FieldHint>Flagged below 10.</FieldHint>
-              <FieldError>{errors.stock}</FieldError>
-            </Field>
-          </div>
-
-          <div className="flex flex-col gap-4 border-t border-line pt-5">
-            <ToggleRow
-              label="Sold as a paperback"
-              checked={values.hasPhysical}
-              onChange={(next) => set("hasPhysical", next)}
-              error={errors.hasPhysical}
-            />
-            <ToggleRow
-              label="Available as a download"
-              checked={values.hasDigital}
-              onChange={(next) => set("hasDigital", next)}
-            />
-          </div>
-
-          {values.hasDigital && (
-            <Field>
-              <Label htmlFor="book-digital-file">Ebook file</Label>
-
-              <div className="rounded-lg border border-dashed border-line-strong px-4 py-5">
-                <UploadButton
-                  endpoint="bookFileUploader"
-                  onClientUploadComplete={(files) => {
-                    const uploaded = files?.[0]?.ufsUrl ?? files?.[0]?.url;
-                    if (!uploaded) return;
-                    set("digitalFileUrl", uploaded);
-                    toast(
-                      "Ebook uploaded. Save the book to publish the link.",
-                      "success",
-                    );
-                  }}
-                  onUploadError={(error) => {
-                    toast(
-                      error.message || "The file could not be uploaded.",
-                      "error",
-                    );
-                  }}
-                />
-                <p className="mt-2 text-center text-[0.6875rem] text-fg-subtle">
-                  PDF or EPUB, up to 32MB
-                </p>
-              </div>
-
-              <Input
-                id="book-digital-file"
-                value={values.digitalFileUrl}
-                onChange={(event) => set("digitalFileUrl", event.target.value)}
-                placeholder="https://…/the-double-minded-man.pdf"
-              />
-              <FieldHint>
-                Until this is set, digital orders for this title stay unsent —
-                no email goes out, and the order is listed as awaiting a
-                download link.
-              </FieldHint>
-            </Field>
-          )}
-        </FormSection>
-
-        <FormSection
-          title="Cover"
-          description="Upload a jacket, or leave it blank — the catalogue typesets one."
-        >
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-            <div className="w-32 shrink-0">
-              <BookCover
-                title={values.title || "Untitled"}
-                author={values.author}
-                coverImage={values.coverImage}
-                slug={book?.slug}
-                sizes="128px"
-                className="shadow-cover"
-              />
-              <p className="mt-2 text-center text-[0.6875rem] text-fg-subtle">
-                Live preview
-              </p>
-            </div>
-
-            <div className="flex min-w-0 flex-1 flex-col gap-4">
-              <div className="rounded-lg border border-dashed border-line-strong px-4 py-6">
-                <UploadButton
-                  endpoint="bookCoverUploader"
-                  onClientUploadComplete={(files) => {
-                    const uploaded = files?.[0]?.ufsUrl ?? files?.[0]?.url;
-                    if (!uploaded) return;
-                    set("coverImage", uploaded);
-                    toast("Cover uploaded.", "success");
-                  }}
-                  onUploadError={(error) => {
-                    toast(
-                      error.message || "The cover could not be uploaded.",
-                      "error",
-                    );
-                  }}
-                />
-              </div>
-
-              <Field>
-                <Label htmlFor="book-cover">Cover image URL</Label>
-                <Input
-                  id="book-cover"
-                  value={values.coverImage}
-                  onChange={(event) => set("coverImage", event.target.value)}
-                  placeholder="https://…ufs.sh/f/…"
-                />
-              </Field>
-
-              {values.coverImage && (
-                <div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="w-fit"
-                    onClick={() => set("coverImage", "")}
-                  >
-                    <Trash2 className="size-3.5" aria-hidden="true" />
-                    Remove cover
-                  </Button>
-                  <p className="mt-1.5 text-[0.6875rem] text-fg-subtle">
-                    The old image is deleted from storage when you save. The
-                    book falls back to its typographic jacket.
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </FormSection>
-
-        <FormSection
-          title="Flags"
-          description="Where the book shows up on the storefront."
-        >
-          <div className="flex flex-col gap-4">
-            <div>
-              <Label htmlFor="published-at">Publication date (UTC)</Label>
-              <Input
-                type="datetime-local"
-                id="published-at"
-                value={values.publishedAt}
-                onChange={(event) => set("publishedAt", event.target.value)}
-              />
-              <p className="text-xs text-fg-muted">
-                A future date keeps the book off the public shelves until
-                publication.
-              </p>
-            </div>
-            <ToggleRow
-              label="New Release"
-              hint="Appears in the new releases band."
-              checked={values.isNewRelease}
-              onChange={(next) => set("isNewRelease", next)}
-            />
-            <ToggleRow
-              label="Featured"
-              hint="Eligible for the homepage."
-              checked={values.isFeatured}
-              onChange={(next) => set("isFeatured", next)}
-            />
-            <ToggleRow
-              label="Show on the home hero"
-              hint={heroHint}
-              checked={values.showInHero}
-              disabled={!values.showInHero && heroSlots.remaining === 0}
-              onChange={(next) => set("showInHero", next)}
-            />
-            {alreadyOnHero && values.showInHero && heroSlots.used > 1 && (
-              <label>
-                Homepage position
-                <select
-                  className="ml-3 rounded border border-line bg-ink-900 p-2"
-                  value={slot ?? ""}
-                  onChange={(event) => setSlot(Number(event.target.value))}
-                >
-                  {heroSlots.titles.map(({ heroPosition }) => (
-                    <option key={heroPosition} value={heroPosition}>
-                      {heroPosition === 1 ? "1 · Centre" : heroPosition}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-          </div>
-        </FormSection>
+        )}
       </div>
-
-      <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-6">
-        <Button type="submit" disabled={saving}>
-          {saving && (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+      {(v.isFeatured || v.isNewRelease) && (
+        <div className={s.row}>
+          {v.isFeatured && (
+            <span className={s.featured}>
+              <Star size={14} />
+              Featured
+            </span>
           )}
-          {saving ? "Saving…" : editing ? "Save Changes" : "Add Book"}
-        </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          disabled={saving}
-          onClick={() => router.back()}
-        >
-          Cancel
-        </Button>
-
-        <p aria-live="polite" className="text-[0.8125rem] text-fg-subtle">
-          {saving ? "Saving the book…" : ""}
-        </p>
-      </div>
-    </form>
-  );
-}
-
-/**
- * The required marker. Brass so it is visible, but with a real text alternative
- * — an asterisk alone is not a label.
- */
-function RequiredMark() {
-  return (
-    <span className="text-brass-400">
-      <span aria-hidden="true">*</span>
-      <span className="sr-only">(required)</span>
-    </span>
-  );
-}
-
-function FormSection({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="rounded-lg border border-line bg-ink-850 p-5 md:p-6">
-      <h2 className="font-serif text-[1.0625rem] leading-snug font-medium text-[#f4f5f8]">
-        {title}
-      </h2>
-      {description && (
-        <p className="mt-1 text-[0.8125rem] text-fg-subtle">{description}</p>
+          {v.isNewRelease && (
+            <span className={s.release}>
+              <Sparkles size={14} />
+              New Release
+            </span>
+          )}
+        </div>
       )}
-
-      <div className="mt-5 flex flex-col gap-5">{children}</div>
+      <h2>{v.title || "Book title"}</h2>
+      {v.subtitle && <strong>{v.subtitle}</strong>}
+      <small>{v.author}</small>
+      <p>{v.description}</p>
+      <div className={s.row}>
+        {linkFields.map(
+          ({ key, label }) =>
+            validBookLink(key, v[key].trim()) && (
+              <a
+                key={key}
+                className={s.button}
+                href={v[key].trim()}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {linkName(label)}
+                <ArrowUpRight size={15} />
+              </a>
+            ),
+        )}
+      </div>
     </section>
   );
 }
 
-function ToggleRow({
-  label,
-  hint,
-  checked,
-  onChange,
-  error,
-  disabled,
-}: {
-  label: string;
-  hint?: string;
-  checked: boolean;
-  onChange: (next: boolean) => void;
-  error?: string;
-  disabled?: boolean;
-}) {
+const discard = "Discard unsaved changes to this book?";
+function useDiscardWarning(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty) return;
+    function unload(e: BeforeUnloadEvent) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+    function navigate(e: MouseEvent) {
+      const link = e.target instanceof Element ? e.target.closest("a") : null;
+      if (
+        !link ||
+        link.target === "_blank" ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        e.altKey ||
+        e.button !== 0
+      )
+        return;
+      if (!window.confirm(discard)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }
+    window.addEventListener("beforeunload", unload);
+    document.addEventListener("click", navigate, true);
+    return () => {
+      window.removeEventListener("beforeunload", unload);
+      document.removeEventListener("click", navigate, true);
+    };
+  }, [dirty]);
+}
+
+export function BookForm(props: Props) {
+  // Keep the concurrency token paired with the exact values the editor opened.
+  const [{ book, lineup, capacity }] = useState(props);
+  const [baseline] = useState(() => initial(book));
+  const [staged, setValues] = useState(baseline);
+  const [categoryEdited, setCategoryEdited] = useState(false);
+  const [categories, setCategories] = useState(props.categories);
+  // Category management can update the open book. Accept a refreshed version
+  // only if the old category disappeared and every other editor field agrees.
+  const fresh = props.book;
+  const categoryUpdate =
+    book &&
+    fresh &&
+    book.category !== fresh.category &&
+    !categories.some((c) => c.name === book.category) &&
+    JSON.stringify({
+      ...fresh,
+      category: book.category,
+      updatedAt: book.updatedAt,
+    }) === JSON.stringify(book)
+      ? fresh
+      : undefined;
+  const v =
+    categoryUpdate && !categoryEdited
+      ? { ...staged, category: categoryUpdate.category }
+      : staged;
+  const [categoryError, setCategoryError] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const pending = useRef(false);
+  const router = useRouter();
+  const { toast } = useToast();
+  const dirty =
+    !saved && (uploading || JSON.stringify(v) !== JSON.stringify(baseline));
+  useDiscardWarning(dirty);
+
+  function set<K extends keyof Values>(key: K, value: Values[K]) {
+    if (key === "category") setCategoryEdited(true);
+    setValues((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => ({ ...prev, [key]: undefined }));
+  }
+
+  async function refreshCategories() {
+    setLoading(true);
+    try {
+      const response = await fetch("/api/admin/categories", {
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error();
+      const next: Category[] = (await response.json()).categories;
+      if (!Array.isArray(next)) throw new Error();
+      setValues((prev) => {
+        const selected = categories.find((c) => c.name === prev.category);
+        return selected
+          ? {
+              ...prev,
+              category: next.find((c) => c.id === selected.id)?.name ?? "",
+            }
+          : prev;
+      });
+      setCategories(next);
+      setCategoryError(false);
+    } catch {
+      setCategoryError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function exit() {
+    const back = new URLSearchParams(window.location.search).get("returnTo");
+    router.replace(
+      back && /^\/admin\/books(?:\?|$)/.test(back) ? back : "/admin/books",
+    );
+    router.refresh();
+  }
+
+  function showErrors(next: Errors) {
+    setErrors(next);
+    const key = Object.keys(next)[0];
+    if (!key) return false;
+    const target = root.current?.querySelector<HTMLElement>(`[name="${key}"]`);
+    const section = target?.closest("details");
+    if (section) section.open = true;
+    requestAnimationFrame(() => {
+      target?.focus();
+      target?.scrollIntoView({ block: "center" });
+    });
+    return true;
+  }
+
+  async function save(visibility: "published" | "draft") {
+    if (pending.current || uploading || loading || categoryError) return;
+    setError("");
+    const publish = visibility === "published";
+    const invalid: Errors = {};
+    if (!v.title.trim()) invalid.title = "Enter a book title.";
+    if (publish && !v.author.trim())
+      invalid.author = "Enter the author’s name.";
+    if (publish && !v.description.trim())
+      invalid.description = "Enter a description before publishing.";
+    if (
+      v.isbn.trim() &&
+      !/^(?:\d{9}[\dX]|\d{13})$/i.test(v.isbn.replace(/[\s-]/g, ""))
+    )
+      invalid.isbn = "Enter an ISBN of 10 or 13 characters.";
+    if (
+      (book && !v.publishedAt) ||
+      (v.publishedAt && !Number.isFinite(Date.parse(v.publishedAt + "Z")))
+    )
+      invalid.publishedAt = "Choose a valid publication date.";
+    for (const { key, label } of linkFields) {
+      if (v[key].trim() && !validBookLink(key, v[key].trim()))
+        invalid[key] = "Enter a valid HTTPS link for " + label + ".";
+    }
+    const heroPosition = publish ? v.heroPosition : null;
+    if (
+      heroPosition &&
+      v.publishedAt &&
+      Date.parse(v.publishedAt + "Z") > Date.now()
+    )
+      invalid.heroPosition = "Scheduled books can join the Hero once released.";
+    if (showErrors(invalid)) return;
+
+    const heroChanged = heroPosition !== baseline.heroPosition;
+    const displaced =
+      heroPosition && heroChanged ? lineup[heroPosition - 1] : null;
+    const warnings = [];
+    if (!publish && book?.visibility === "published")
+      warnings.push("Saving as a draft removes this book from the storefront.");
+    if (!heroPosition && baseline.heroPosition)
+      warnings.push(
+        "This removes the book from the Homepage Hero and moves remaining titles up.",
+      );
+    else if (!publish && v.heroPosition)
+      warnings.push("Drafts cannot keep a Hero position.");
+    if (displaced)
+      warnings.push(
+        baseline.heroPosition
+          ? `Swap Hero positions with “${displaced.title}”?`
+          : `Replace “${displaced.title}” in Hero ${heroPosition}?`,
+      );
+    if (book?.hasFile && v.digitalFileUrl === null)
+      warnings.push("The current e-book will be detached.");
+    if (warnings.length && !window.confirm(warnings.join("\n") + "\nContinue?"))
+      return;
+
+    const data: Record<string, unknown> = {
+      visibility,
+      updatedAt: categoryUpdate?.updatedAt ?? book?.updatedAt,
+    };
+    for (const key of Object.keys(v) as (keyof Values)[]) {
+      const required = [
+        "title",
+        "author",
+        "description",
+        "category",
+        "isFeatured",
+        "isNewRelease",
+      ].includes(key);
+      if (
+        key === "heroPosition" ||
+        (!required && book && v[key] === baseline[key])
+      )
+        continue;
+      const value = v[key];
+      if (key === "publishedAt") {
+        if (value) data[key] = new Date(value + "Z").toISOString();
+      } else if (typeof value === "string") {
+        data[key] =
+          value.trim() ||
+          ([
+            "title",
+            "author",
+            "description",
+            "category",
+            "coverImage",
+          ].includes(key)
+            ? ""
+            : null);
+      } else data[key] = value;
+    }
+    if (heroChanged)
+      Object.assign(data, { heroPosition, lineup: lineup.map((b) => b.id) });
+    pending.current = true;
+    setSaving(true);
+    try {
+      const response = await fetch(
+        book ? "/api/books/" + encodeURIComponent(book.id) : "/api/books",
+        {
+          method: book ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        },
+      );
+      if ([401, 403].includes(response.status) || response.redirected)
+        throw new Error(
+          "Check your admin session in another tab, then retry here.",
+        );
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.id) {
+        const fieldName = result?.field ?? result?.error?.split(" ")[0];
+        if (fieldName && Object.hasOwn(v, fieldName))
+          showErrors({ [fieldName]: result.error });
+        throw new Error(
+          result?.error || "Save failed. Check your connection and try again.",
+        );
+      }
+      setSaved(true);
+      toast(
+        !publish ? "Draft saved." : book ? "Book updated." : "Book published.",
+        "success",
+      );
+      exit();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not save. Try again.",
+      );
+      pending.current = false;
+      setSaving(false);
+    }
+  }
+
+  const upload = { busy: setUploading, disabled: saving || uploading };
+  const blocked = saving || uploading || loading || categoryError;
+  function cancel() {
+    if (!dirty || window.confirm(discard)) exit();
+  }
+  function message(key: keyof Values) {
+    return (
+      errors[key] && (
+        <span className={s.error} role="alert">
+          {errors[key]}
+        </span>
+      )
+    );
+  }
+  function field(
+    key:
+      | LinkKey
+      | "title"
+      | "subtitle"
+      | "author"
+      | "isbn"
+      | "publishedAt"
+      | "language",
+    label: string,
+    type = "text",
+  ) {
+    return (
+      <label key={key} className={s.field}>
+        {label}
+        <input
+          name={key}
+          type={type}
+          value={v[key]}
+          placeholder={type === "url" ? "https://…" : undefined}
+          aria-invalid={!!errors[key]}
+          onChange={(e) => set(key, e.target.value)}
+        />
+        {message(key)}
+      </label>
+    );
+  }
+  function heading(title: string) {
+    return (
+      <summary>
+        {title}
+        <ChevronDown aria-hidden size={18} />
+      </summary>
+    );
+  }
+
   return (
-    <div>
-      <ToggleField
-        label={label}
-        hint={hint}
-        checked={checked}
-        onChange={onChange}
-        disabled={disabled}
-      />
-      <FieldError className="mt-1.5">{error}</FieldError>
+    <div className={s.editor} ref={root}>
+      <div className={s.header}>
+        <h1>{book ? "Edit book" : "Add Book"}</h1>
+        <button
+          type="button"
+          className={s.close}
+          disabled={saving}
+          aria-label="Close editor"
+          onClick={cancel}
+        >
+          <X size={20} />
+        </button>
+      </div>
+      <div className={s.columns}>
+        <fieldset className={s.sections} disabled={saving}>
+          <details open>
+            {heading("Book details")}
+            <div className={s.stack}>
+              {field("title", "Book title *")}
+              {field("subtitle", "Subtitle")}
+              <div className={s.pair}>
+                {field("author", "Author *")}
+                <div>
+                  <label className={s.field}>
+                    Category
+                    <select
+                      name="category"
+                      value={v.category}
+                      disabled={loading}
+                      onChange={(e) => set("category", e.target.value)}
+                    >
+                      <option value="">Uncategorised</option>
+                      {v.category &&
+                        !categories.some((c) => c.name === v.category) && (
+                          <option>{v.category}</option>
+                        )}
+                      {categories.map((c) => (
+                        <option key={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                    {message("category")}
+                  </label>
+                  <CategoryManager onChange={refreshCategories} />
+                  {categoryError && (
+                    <p role="alert">
+                      Categories unavailable.{" "}
+                      <button type="button" onClick={refreshCategories}>
+                        Retry
+                      </button>
+                    </p>
+                  )}
+                </div>
+              </div>
+              <label className={s.field}>
+                Description
+                <textarea
+                  name="description"
+                  rows={4}
+                  aria-invalid={!!errors.description}
+                  value={v.description}
+                  onChange={(e) => set("description", e.target.value)}
+                />
+                {message("description")}
+              </label>
+              <div className={s.pair}>
+                {field("isbn", "ISBN")}
+                {field(
+                  "publishedAt",
+                  "Publication date (UTC)",
+                  "datetime-local",
+                )}
+              </div>
+              {field("language", "Language")}
+            </div>
+          </details>
+          <details>
+            {heading("Images & background")}
+            <div className={s.stack}>
+              <EditorUpload
+                {...upload}
+                label="Cover"
+                image={v.coverImage}
+                change={(url) => set("coverImage", url ?? "")}
+              />
+              <EditorUpload
+                {...upload}
+                label="New Releases background (optional)"
+                image={v.releaseBackground ?? ""}
+                change={(url) => set("releaseBackground", url)}
+              />
+              <small>
+                Choose a landscape image to place behind the book. Leave it
+                empty to use colours from the cover.
+              </small>
+              {v.extraImages.map((image, i) => (
+                <EditorUpload
+                  {...upload}
+                  key={image + i}
+                  label={"Additional image " + (i + 1)}
+                  image={image}
+                  change={(url) =>
+                    set(
+                      "extraImages",
+                      url
+                        ? v.extraImages.map((item, j) => (i === j ? url : item))
+                        : v.extraImages.filter((_, j) => i !== j),
+                    )
+                  }
+                />
+              ))}
+              {v.extraImages.length < 20 ? (
+                <EditorUpload
+                  {...upload}
+                  label="Additional image"
+                  change={(url) => {
+                    if (url) set("extraImages", [...v.extraImages, url]);
+                  }}
+                />
+              ) : (
+                <small>
+                  All 20 additional images are in use. Replace or remove one to
+                  add another.
+                </small>
+              )}
+            </div>
+          </details>
+          <details>
+            {heading("E-book")}
+            <div className={s.stack}>
+              <EditorUpload
+                {...upload}
+                label="EPUB file"
+                file={
+                  v.digitalFileUrl === undefined
+                    ? !!book?.hasFile
+                    : !!v.digitalFileUrl
+                }
+                change={(url) => set("digitalFileUrl", url)}
+              />
+              <small>File changes take effect when you save the book.</small>
+            </div>
+          </details>
+          <details>
+            {heading("Purchase links")}
+            <div className={s.stack}>
+              <small>
+                Use Mixam PrintLinks for paperback and hardback. Clear a link to
+                remove it.
+              </small>
+              {linkFields.map(({ key, label }) =>
+                field(key, linkName(label) + " Link", "url"),
+              )}
+            </div>
+          </details>
+          <details>
+            {heading("Visibility")}
+            <div className={s.stack}>
+              <label className={s.check}>
+                <input
+                  type="checkbox"
+                  checked={v.isFeatured}
+                  onChange={(e) => set("isFeatured", e.target.checked)}
+                />
+                Featured
+              </label>
+              <label className={s.check}>
+                <input
+                  type="checkbox"
+                  checked={v.isNewRelease}
+                  onChange={(e) => set("isNewRelease", e.target.checked)}
+                />
+                New Release
+              </label>
+              <label className={s.field}>
+                Homepage Hero
+                <select
+                  name="heroPosition"
+                  value={v.heroPosition ?? ""}
+                  onChange={(e) =>
+                    set("heroPosition", Number(e.target.value) || null)
+                  }
+                >
+                  <option value="">Off</option>
+                  {Array.from({ length: capacity }, (_, i) => (
+                    <option
+                      key={i}
+                      value={i + 1}
+                      disabled={
+                        i >= lineup.length + (baseline.heroPosition ? 0 : 1)
+                      }
+                    >
+                      {slotLabel(i + 1)} — {lineup[i]?.title || "Empty"}
+                    </option>
+                  ))}
+                </select>
+                {message("heroPosition")}
+              </label>
+              <small>
+                Only published books appear on the storefront. Saving a draft
+                removes its Hero placement.
+              </small>
+            </div>
+          </details>
+          {!book &&
+            !v.digitalFileUrl &&
+            !linkFields.some(({ key }) => v[key]) && (
+              <small>
+                Save a draft while you prepare a purchase link or EPUB. No
+                buying or download options have been added yet.
+              </small>
+            )}
+        </fieldset>
+        <Preview values={v} />
+      </div>
+      <div className={s.footer}>
+        {error && (
+          <p role="alert" className={s.error}>
+            {error}
+          </p>
+        )}
+        <div className={s.row}>
+          <button
+            type="button"
+            className={s.button}
+            disabled={saving}
+            onClick={cancel}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className={s.button}
+            disabled={blocked}
+            onClick={() => save("draft")}
+          >
+            Save draft
+          </button>
+          <button
+            type="button"
+            className={s.primary}
+            disabled={blocked}
+            onClick={() => save("published")}
+          >
+            {saving
+              ? "Saving…"
+              : book?.visibility === "published"
+                ? "Save changes"
+                : "Publish"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,3 +1,6 @@
+import { publicBook } from "@/lib/public-book";
+import { ebookPriceLabel } from "@/lib/pricing";
+import { ReleaseBackground } from "@/components/home/ReleaseBackground";
 import Link from "next/link";
 import type { Book } from "@prisma/client";
 import { ArrowRight, BookOpen, Package } from "lucide-react";
@@ -7,14 +10,16 @@ import { BookCover } from "@/components/books/BookCover";
 import { formatPrice } from "@/lib/utils";
 
 export function FeaturedRelease({ book }: { book: Book }) {
+  const {paperback, epubReady} = publicBook(book);
   const blurb = book.longDescription || book.description;
 
   return (
     <section className="section border-b border-line">
       <div className="container-page">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-20">
-          <div className="mx-auto w-full max-w-[19rem] lg:mx-0">
-            <Link href={`/books/${book.slug}`} className="focus-brass group block rounded-sm">
+          <div className="relative isolate mx-auto w-full max-w-[19rem] lg:mx-0">
+            <ReleaseBackground src={book.releaseBackground} />
+            <Link href={`/books/${book.slug}`} className="focus-brass group block rounded-sm p-6">
               <BookCover
                 title={book.title}
                 author={book.author}
@@ -49,15 +54,15 @@ export function FeaturedRelease({ book }: { book: Book }) {
             )}
 
             <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-line pt-7">
-              <p className="flex items-center gap-2 text-sm text-fg-muted">
+              {paperback !== null && <p className="flex items-center gap-2 text-sm text-fg-muted">
                 <Package className="size-4 text-fg-subtle" />
                 Paperback{" "}
                 <span className="font-medium text-fg tnum">{formatPrice(book.price)}</span>
-              </p>
-              {book.hasDigital ? (
+              </p>}
+              {epubReady ? (
                 <p className="flex items-center gap-2 text-sm text-fg-muted">
                   <BookOpen className="size-4 text-fg-subtle" />
-                  <span className="font-medium text-fg">Free</span> ebook
+                  <span className="font-medium text-fg">{ebookPriceLabel()}</span> ebook
                 </p>
               ) : null}
               {book.pages ? (

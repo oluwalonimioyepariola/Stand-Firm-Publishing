@@ -28,7 +28,7 @@ export default auth((req: AuthedRequest) => {
     );
 
   if (pathname.startsWith("/admin")) {
-    if (!user) return signInTo(pathname);
+    if (!user) return signInTo(pathname + req.nextUrl.search);
 
     const isAdmin = user.isAdmin === true || isAdminEmail(user.email);
     if (!isAdmin) return NextResponse.redirect(new URL("/", req.url));
@@ -39,7 +39,7 @@ export default auth((req: AuthedRequest) => {
     pathname.startsWith("/account") ||
     pathname === "/checkout"
   ) {
-    if (!user) return signInTo(pathname);
+    if (!user) return signInTo(pathname + req.nextUrl.search);
   }
 
   return NextResponse.next();

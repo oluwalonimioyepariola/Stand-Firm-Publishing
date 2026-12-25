@@ -9,20 +9,22 @@ import { ProductReader } from "@/components/home/ProductReader";
 import s from "./book.module.css";
 
 export function BookDetail({ book }: { book: Book }) {
-  const { title, author, slug, coverImage, hasDigital, hasPhysical } = book;
-  const digitalLabel =
-    /\.epub(?:[?#]|$)/i.test(book.digitalFileUrl ?? "")
-      ? "EPUB"
-      : "Ebook";
-  const formats = [hasDigital && digitalLabel, hasPhysical && "Paperback"]
+  const { title, author, slug, coverImage } = book;
+  const edition = publicBook(book);
+  const formats = [
+    edition.epubReady && "EPUB",
+    (edition.paperback !== null || edition.mixamPrintLink) && "Paperback",
+    edition.mixamHardbackLink && "Hardback",
+  ]
     .filter(Boolean)
     .join(", ");
   const facts = [
     ["Publisher", "Stand Firm Publishing"],
     ["Published", formatDate(book.publishedAt)],
     ["Pages", book.pages],
+    ["Language", book.language],
     ["ISBN", book.isbn],
-    ["Formats", formats || "Unavailable"],
+    ["Formats", formats],
   ];
   return (
     <div className={s.shell}>
@@ -78,17 +80,27 @@ export function BookDetail({ book }: { book: Book }) {
           <div className={s.byline}>
             by <span>{author}</span>
           </div>
-          {slug === "stand-firm-your-labour-is-not-in-vain" && (
-            <p className={s.series}>
-              Stand Firm Series <span aria-hidden>·</span> Book 1
-            </p>
-          )}
+          {book.subtitle && <p className={s.series}>{book.subtitle}</p>}
           <div className={s.description}>
             {book.description.split(/\n+/).map((p, i) => (
               <p key={i}>{p}</p>
             ))}
           </div>
-          <ProductReader book={publicBook(book)}/>
+          <ProductReader book={edition} />
+          {book.extraImages.length > 0 && (
+            <div className="mt-6 flex flex-wrap gap-3">
+              {book.extraImages.map((src, index) => (
+                <Image
+                  key={src}
+                  src={src}
+                  width={172}
+                  height={230}
+                  className="max-w-full object-contain"
+                  alt={title + " preview " + (index + 1)}
+                />
+              ))}
+            </div>
+          )}
           {book.longDescription && (
             <div className={s.more}>
               <details>

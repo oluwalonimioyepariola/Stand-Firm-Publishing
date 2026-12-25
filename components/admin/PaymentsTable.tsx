@@ -1,205 +1,216 @@
-"use client";
-
-import { useMemo, useState } from "react";
+import { freeOrder as free } from "./recordScope";
 import Link from "next/link";
-import type { PaymentStatus } from "@prisma/client";
-import { Search } from "lucide-react";
-
-import { Reference } from "@/components/admin/CopyButton";
-import {
-  formatCount,
-  mediumDate,
-  PAYMENT_STATUSES,
-  PAYMENT_STATUS_LABEL,
-  type AdminPaymentRow,
-} from "@/components/admin/metrics";
-import { FormatBadge, OrderRef, PaymentStatusBadge } from "@/components/admin/StatusBadge";
-import { EmptyState } from "@/components/books/EmptyState";
-import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import type { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
+import { PAYMENT_STATUSES, PAYMENT_STATUS_LABEL } from "./metrics";
+import { FormatBadge, OrderRef, PaymentStatusBadge } from "./StatusBadge";
+import { Reference } from "./CopyButton";
+import {
+  Records,
+  Results,
+  Summary,
+  Customer,
+  pagination,
+  type Filters,
+} from "./Records";
+import { recordDate } from "./recordDates";
 
-type StatusFilter = PaymentStatus | "ALL";
-
-export function PaymentsTable({ payments }: { payments: AdminPaymentRow[] }) {
-  const [status, setStatus] = useState<StatusFilter>("ALL");
-  const [query, setQuery] = useState("");
-
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return payments.filter((payment) => {
-      if (status !== "ALL" && payment.status !== status) return false;
-      if (!needle) return true;
-      return (
-        payment.customerEmail.toLowerCase().includes(needle) ||
-        (payment.customerName ?? "").toLowerCase().includes(needle) ||
-        payment.orderId.toLowerCase().includes(needle) ||
-        (payment.reference ?? "").toLowerCase().includes(needle)
-      );
-    });
-  }, [payments, status, query]);
-
-  const filteredVolume = filtered.reduce((sum, payment) => sum + payment.amount, 0);
-
-  if (payments.length === 0) {
-    return (
-      <EmptyState
-        title="No payments yet"
-        description="Stripe writes a record here for every checkout — successful, pending or refunded."
-        action={
-          <Button variant="outline" asChild>
-            <Link href="/admin/orders">Review Orders</Link>
-          </Button>
-        }
-      />
-    );
-  }
-
+export async function PaymentsTable({ f }: { f: Filters }) {
+  const { needle } = f;
+  const userId = f.read("user") || undefined;
+  const status = PAYMENT_STATUSES.find((k) => k === f.status);
+  const where: Prisma.OrderWhereInput = {
+    userId,
+    createdAt: f.range.dates,
+    AND: [
+      { OR: [{ payment: { isNot: null } }, { totalAmount: 0 }] },
+      ...(f.q
+        ? [
+            {
+              OR: [
+                { id: needle },
+                { user: { email: needle } },
+                { user: { name: needle } },
+                { payment: { stripePaymentId: needle } },
+                { payment: { id: needle } },
+                { payment: { stripeSessionId: needle } },
+              ],
+            },
+          ]
+        : []),
+    ],
+  };
+  const transaction: Prisma.OrderWhereInput = { NOT: free };
+  const filter = {
+    AND: [
+      where,
+      f.status === "FREE"
+        ? { AND: [free, { status: { not: "CANCELLED" as const } }] }
+        : status
+          ? { ...transaction, payment: { status } }
+          : {},
+    ],
+  };
+  const [total, freeCount, groups, paid] = f.range.invalid
+    ? ([0, 0, [], null] as const)
+    : await Promise.all([
+        prisma.order.count({ where: filter }),
+        prisma.order.count({
+          where: { AND: [where, free], status: { not: "CANCELLED" } },
+        }),
+        prisma.payment.groupBy({
+          by: ["status"],
+          where: { order: { AND: [where, transaction] } },
+          _count: true,
+          _sum: { amount: true },
+        }),
+        prisma.payment.aggregate({
+          where: {
+            status: "PAID",
+            order: { ...where, status: { not: "CANCELLED" } },
+          },
+          _sum: { amount: true },
+        }),
+      ]);
+  const { skip, take } = pagination(f, total);
+  const rows = total
+    ? await prisma.order.findMany({
+        where: filter,
+        skip,
+        take,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        select: {
+          id: true,
+          status: true,
+          format: true,
+          createdAt: true,
+          totalAmount: true,
+          user: { select: { id: true, name: true, email: true } },
+          payment: {
+            select: {
+              amount: true,
+              status: true,
+              createdAt: true,
+              stripePaymentId: true,
+              stripeSessionId: true,
+            },
+          },
+        },
+      })
+    : [];
+  const group = (key: string) => groups.find((g) => g.status === key);
   return (
-    <div className="flex flex-col gap-5">
-      <div className="grid gap-4 sm:grid-cols-[1fr_11rem]">
-        <Field>
-          <Label htmlFor="payment-search">Search</Label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
-              aria-hidden="true"
-            />
-            <Input
-              id="payment-search"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Customer, order id or Stripe reference"
-              className="pl-10"
-            />
-          </div>
-        </Field>
-
-        <Field>
-          <Label htmlFor="payment-status">Status</Label>
-          <Select
-            id="payment-status"
-            value={status}
-            onChange={(event) => setStatus(event.target.value as StatusFilter)}
+    <Records
+      f={f}
+      title="Payments"
+      description={
+        <>
+          Review transactions and payment status by order date.{" "}
+          {userId && (
+            <Link href={f.href("/admin/users/" + userId)}>Customer orders</Link>
+          )}
+        </>
+      }
+      placeholder="Customer, order or Stripe reference"
+      controls={
+        <>
+          {userId && <input type="hidden" name="user" value={userId} />}
+          <select
+            name="status"
+            aria-label="Payment status"
+            defaultValue={f.status}
           >
-            <option value="ALL">All statuses</option>
-            {PAYMENT_STATUSES.map((option) => (
-              <option key={option} value={option}>
-                {PAYMENT_STATUS_LABEL[option]}
+            <option value="">All statuses</option>
+            <option value="FREE">Free</option>
+            {PAYMENT_STATUSES.map((k) => (
+              <option key={k} value={k}>
+                {PAYMENT_STATUS_LABEL[k]}
               </option>
             ))}
-          </Select>
-        </Field>
-      </div>
-
-      <p aria-live="polite" className="tnum text-[0.8125rem] text-fg-subtle">
-        {formatCount(filtered.length)} of {formatCount(payments.length)}{" "}
-        {payments.length === 1 ? "payment" : "payments"} · {formatPrice(filteredVolume)} shown
-      </p>
-
-      {filtered.length === 0 ? (
-        <EmptyState
-          title="No payments match these filters"
-          description="Try another status, or clear the search."
-          action={
-            <Button
-              variant="outline"
-              onClick={() => {
-                setQuery("");
-                setStatus("ALL");
-              }}
-            >
-              Clear Filters
-            </Button>
-          }
-        />
-      ) : (
-        <div className="rounded-lg border border-line bg-ink-850">
-          <Table>
-            <TableCaption className="px-4 pb-4 text-left">
-              Every Stripe payment record, newest first. The reference is the Stripe payment
-              intent — copy it to look the charge up in the Stripe dashboard.
-            </TableCaption>
-
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">Order</TableHead>
-                <TableHead scope="col">Customer</TableHead>
-                <TableHead scope="col" className="hidden lg:table-cell">
-                  Format
-                </TableHead>
-                <TableHead scope="col" className="text-right">
-                  Amount
-                </TableHead>
-                <TableHead scope="col">Status</TableHead>
-                <TableHead scope="col" className="hidden sm:table-cell">
-                  Date
-                </TableHead>
-                <TableHead scope="col" className="hidden min-w-[13rem] lg:table-cell">
-                  Stripe reference
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-
-            <TableBody>
-              {filtered.map((payment) => (
-                <TableRow key={payment.id}>
-                  <TableCell>
-                    <Link
-                      href={`/admin/orders/${payment.orderId}`}
-                      className="focus-brass rounded-sm transition-colors hover:text-brass-200"
-                    >
-                      <OrderRef id={payment.orderId} />
+          </select>
+        </>
+      }
+    >
+      <Summary
+        items={[
+          [
+            "Recorded revenue",
+            formatPrice(paid?._sum.amount || 0),
+            "Paid · excl. cancelled",
+          ],
+          [
+            "Free orders",
+            freeCount,
+            "Excl. cancelled",
+            f.href(undefined, { status: "FREE", page: "" }),
+          ],
+          ...(["PENDING", "REFUNDED", "FAILED"] as const).map(
+            (k) =>
+              [
+                PAYMENT_STATUS_LABEL[k],
+                formatPrice(group(k)?._sum.amount || 0),
+                (group(k)?._count || 0) + " transactions",
+                f.href(undefined, { status: k, page: "" }),
+              ] as [string, string, string, string],
+          ),
+        ]}
+      />
+      <Results total={total} f={f}>
+        <table aria-label="Payment history">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Payment</th>
+              <th>Ordered</th>
+              <th>Format</th>
+              <th>Stripe reference</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((o) => {
+              const p = o.payment;
+              const href = f.href("/admin/orders/" + o.id, { back: f.href() });
+              return (
+                <tr key={o.id}>
+                  <td>
+                    <Link href={href}>
+                      <OrderRef id={o.id} />
                     </Link>
-                  </TableCell>
-
-                  <TableCell>
-                    <span className="block max-w-[11rem] truncate text-fg">
-                      {payment.customerName ?? "—"}
-                    </span>
-                    <span className="block max-w-[11rem] truncate text-[0.75rem] text-fg-subtle">
-                      {payment.customerEmail}
-                    </span>
-                  </TableCell>
-
-                  <TableCell className="hidden lg:table-cell">
-                    {payment.format ? <FormatBadge format={payment.format} /> : "—"}
-                  </TableCell>
-
-                  <TableCell className="tnum text-right font-medium text-fg">
-                    {formatPrice(payment.amount)}
-                  </TableCell>
-
-                  <TableCell>
-                    <PaymentStatusBadge status={payment.status} />
-                  </TableCell>
-
-                  <TableCell className="tnum hidden whitespace-nowrap text-fg-subtle sm:table-cell">
-                    {mediumDate(payment.createdAt)}
-                  </TableCell>
-
-                  <TableCell className="hidden max-w-[15rem] lg:table-cell">
-                    <Reference value={payment.reference} label="Copy Stripe payment id" />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </div>
+                    {o.status === "CANCELLED" && <small>Cancelled</small>}
+                  </td>
+                  <td>
+                    <Customer f={f} user={o.user} />
+                  </td>
+                  <td>{formatPrice(p?.amount ?? 0)}</td>
+                  <td>
+                    <Link href={href + "#payment"}>
+                      {!p ||
+                      (!o.totalAmount && !p.amount && p.status === "PAID") ? (
+                        "Free"
+                      ) : (
+                        <PaymentStatusBadge status={p.status} />
+                      )}
+                    </Link>
+                  </td>
+                  <td>{recordDate(o.createdAt)}</td>
+                  <td>
+                    <FormatBadge format={o.format} />
+                  </td>
+                  <td>
+                    <Reference
+                      value={p?.stripePaymentId || p?.stripeSessionId || null}
+                      label="Copy Stripe reference"
+                    />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </Results>
+    </Records>
   );
 }

@@ -8,6 +8,8 @@ export const PREVIEW_ENABLED =
   process.env.NODE_ENV !== "production" && process.env.SFP_PREVIEW_DATA === "1";
 
 const base = {
+  subtitle:null,language:null,releaseBackground:null,extraImages:[],
+  mixamPrintLink:null,mixamHardbackLink:null,amazonLink:null,appleBooksLink:null,googleBooksLink:null,visibility:"published",
   author: "Andrew D. Umoren",
   coverImage: "",
   hasDigital: true,

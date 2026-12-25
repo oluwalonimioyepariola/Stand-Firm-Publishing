@@ -1298,3 +1298,17 @@ html:has(.landing dialog[open]) {
 .landing #new :is(h2,h3){color:var(--text)}
 .landing #new.light .step:hover{color:var(--accent)}
 .landing button.cta{font:600 15px Arial;transition:transform .3s}
+
+.landing #new > [data-release-background] {
+  opacity: var(--blend, 0);
+  --release-mask: radial-gradient(ellipse 42% 50% at 26% 55%, black 22%, #000b 58%, transparent);
+}
+@media (max-width: 700px) {
+  .landing #new > [data-release-background] {
+    --release-mask: radial-gradient(ellipse 83% 29% at 50% 35%, black 25%, transparent);
+  }
+}
+.landing #new .display .book img,
+.landing .welcome .volume .book img {
+  object-fit: contain;
+}

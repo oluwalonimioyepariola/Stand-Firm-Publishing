@@ -1,3 +1,7 @@
+import { hasOptions } from "@/components/home/Book";
+import { publicBook } from "@/lib/public-book";
+import { ebookPriceLabel } from "@/lib/pricing";
+import { ReleaseBackground } from "@/components/home/ReleaseBackground";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { Book } from "@prisma/client";
@@ -8,7 +12,7 @@ import { BookGrid } from "@/components/books/BookGrid";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
-import { getAllBooks, getNewReleases } from "@/lib/queries";
+import { getAllBooks } from "@/lib/queries";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -21,7 +25,8 @@ export const metadata: Metadata = {
 export const dynamic="force-dynamic";
 
 export default async function NewReleasesPage() {
-  const [releases, everything] = await Promise.all([getNewReleases(12), getAllBooks()]);
+  const everything = await getAllBooks();
+  const releases = everything.filter(book => book.isNewRelease);
 
   const newest = releases.at(0) ?? null;
   const alsoNew = releases.slice(1);
@@ -38,7 +43,7 @@ export default async function NewReleasesPage() {
       <PageHeader
         eyebrow="New Releases"
         title="Just Published"
-        lede="The most recent titles from Stand Firm Publishing, newest first. Every book is printed as a paperback, and most are prepared as an ebook too."
+        lede="The most recent titles from Stand Firm Publishing, newest first."
       >
         {newest ? (
           <p className="text-[0.8125rem] text-fg-subtle tnum">
@@ -71,7 +76,7 @@ export default async function NewReleasesPage() {
             <SectionHeading
               eyebrow="From the catalogue"
               title="Not new, but worth your evening"
-              description="Only one title is newly released this season. These are the books already in print alongside it."
+              description="Explore more titles from the catalogue."
             />
             <BookGrid books={recent} className="mt-12" priorityCount={0} />
           </div>
@@ -89,6 +94,8 @@ export default async function NewReleasesPage() {
  * drift apart without one breaking the other.
  */
 function NewestSpread({ book }: { book: Book }) {
+  const edition = publicBook(book);
+  const {paperback, epubReady} = edition;
   const blurb = book.longDescription || book.description;
   const paragraphs = blurb.split(/\n{2,}/).filter(Boolean);
 
@@ -96,8 +103,9 @@ function NewestSpread({ book }: { book: Book }) {
     <section className="section border-b border-line">
       <div className="container-page">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-20">
-          <div className="mx-auto w-full max-w-[19rem] lg:mx-0">
-            <Link href={`/books/${book.slug}`} className="focus-brass group block rounded-sm">
+          <div className="relative isolate mx-auto w-full max-w-[19rem] lg:mx-0">
+            <ReleaseBackground src={book.releaseBackground} />
+            <Link href={`/books/${book.slug}`} className="focus-brass group block rounded-sm p-6">
               <BookCover
                 title={book.title}
                 author={book.author}
@@ -140,15 +148,15 @@ function NewestSpread({ book }: { book: Book }) {
             )}
 
             <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-line pt-7">
-              <p className="flex items-center gap-2 text-sm text-fg-muted">
+              {paperback !== null && <p className="flex items-center gap-2 text-sm text-fg-muted">
                 <Package aria-hidden="true" className="size-4 text-fg-subtle" />
                 Paperback{" "}
                 <span className="font-medium text-fg tnum">{formatPrice(book.price)}</span>
-              </p>
-              {book.hasDigital ? (
+              </p>}
+              {epubReady ? (
                 <p className="flex items-center gap-2 text-sm text-fg-muted">
                   <BookOpen aria-hidden="true" className="size-4 text-fg-subtle" />
-                  <span className="font-medium text-fg">Free</span> ebook
+                  <span className="font-medium text-fg">{ebookPriceLabel()}</span> ebook
                 </p>
               ) : null}
               {book.pages ? (
@@ -163,9 +171,9 @@ function NewestSpread({ book }: { book: Book }) {
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
-              <Button variant="outline" size="lg" asChild>
+              {hasOptions(edition) && <Button variant="outline" size="lg" asChild>
                 <Link href={`/books/${book.slug}`}>Buying Options</Link>
-              </Button>
+              </Button>}
             </div>
           </div>
         </div>

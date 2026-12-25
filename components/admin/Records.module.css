@@ -1,0 +1,175 @@
+.records {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #142b49;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.records a {
+  color: #164e83;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.records a:hover {
+  text-decoration: underline;
+}
+.records :is(input, select, button, a):focus-visible,
+.surface:focus-visible {
+  outline: 3px solid #a56408;
+  outline-offset: 2px;
+}
+.filters,
+.paging,
+.filters label,
+.paging nav {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.filters {
+  margin-bottom: 1.3rem;
+}
+.filters label {
+  position: relative;
+  color: #45546a;
+  min-width: 0;
+}
+.filters :is(input, select, button) {
+  background: white;
+  border: 1px solid #d7dee6;
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
+  min-height: 43px;
+  max-width: 100%;
+  color: #142b49;
+  font: inherit;
+}
+.filters button {
+  background: #f0b548;
+  font-weight: 700;
+  border-color: #e4ad47;
+  cursor: pointer;
+  padding-inline: 1.4rem;
+}
+.filters button:hover {
+  background: #ffc860;
+}
+.filters a {
+  padding: 0.65rem;
+}
+.search {
+  flex: 1 1 16rem;
+}
+.filters svg {
+  position: absolute;
+  left: 0.8rem;
+  pointer-events: none;
+}
+.filters .search input,
+.filters .icon select {
+  padding-left: 2.3rem;
+  width: 100%;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 0.8rem;
+}
+.summary > *,
+.surface {
+  background: white;
+  border: 1px solid #dfe4eb;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px #15284406;
+}
+.summary > * {
+  display: grid;
+  align-content: start;
+  gap: 0.22rem;
+  padding: 1rem;
+}
+.summary span,
+.paging,
+.records small {
+  font-size: 0.81rem;
+  color: #55667a;
+  font-weight: 400;
+}
+.summary strong {
+  font-size: 1.48rem;
+  letter-spacing: -0.03em;
+  color: #112d51;
+}
+.paging {
+  justify-content: space-between;
+  margin: 1.25rem 0 0.8rem;
+}
+.paging a {
+  padding: 0.55rem;
+}
+.surface {
+  overflow: auto;
+}
+.surface table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.surface :is(td, th) {
+  padding: 1rem;
+  white-space: nowrap;
+}
+.surface th {
+  color: #51627a;
+  background: #f8fafc;
+  font-size: 0.79rem;
+}
+.surface td {
+  border-top: 1px solid #e8edf2;
+}
+.surface tbody tr:hover {
+  background: #fbfaf6;
+}
+.surface small {
+  display: block;
+  margin-top: 0.2rem;
+}
+.surface td:nth-child(2),
+.surface td:first-child,
+.surface td small {
+  white-space: normal;
+  min-width: 7rem;
+  max-width: 16rem;
+}
+.surface td small {
+  min-width: 10rem;
+}
+@media (max-width: 640px) {
+  .filters > *,
+  .filters label input {
+    flex: 1 1 auto;
+  }
+  .filters .search {
+    flex-basis: 100%;
+  }
+  .filters .icon {
+    flex-basis: 100%;
+  }
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .summary > * {
+    padding: 0.8rem;
+  }
+  .surface :is(td, th) {
+    padding: 0.8rem;
+  }
+  .surface td:first-child {
+    min-width: 5.4rem;
+  }
+  .summary strong {
+    font-size: 1.15rem;
+  }
+}

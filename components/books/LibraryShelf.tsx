@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { Cover, type Title } from "@/components/home/Book";
+import { hasOptions, Cover, type Title } from "@/components/home/Book";
 import { ebookPriceLabel } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
 import styles from "./LibraryShelf.module.css";
@@ -303,7 +303,7 @@ export function LibraryShelf({ books, onPick, compact = false }: Props) {
             {!compact && (
               <figcaption>
                 <span>{book.title}</span>
-                <small>{price || "Unavailable"}</small>
+                <small>{price || (hasOptions(book) ? "Buying options" : "Unavailable")}</small>
               </figcaption>
             )}
           </figure>

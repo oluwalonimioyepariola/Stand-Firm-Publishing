@@ -1,4 +1,6 @@
 import { publicBook } from "@/lib/public-book";
+import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
 import "./library.css";
 import type { Metadata } from "next";
 
@@ -27,6 +29,24 @@ export default async function BooksPage({
   const [books, params] = await Promise.all([getAllBooks(), searchParams]);
 
   const categories = categoriesOf(books);
+  const selected = params.category;
+  if (
+    typeof selected === "string" &&
+    selected &&
+    !categories.includes(selected)
+  ) {
+    const renamed = await prisma.category
+      .findFirst({
+        where: { aliases: { has: selected }, name: { in: categories } },
+        select: { name: true },
+      })
+      .catch(() => null);
+    if (renamed) {
+      const query = toSearchParams(params);
+      query.set("category", renamed.name);
+      redirect("/books?" + query);
+    }
+  }
 
   return (
     <CatalogueView

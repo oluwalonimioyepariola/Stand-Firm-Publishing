@@ -1,8 +1,13 @@
+import { createHash } from "node:crypto";
+import { prisma } from "@/lib/prisma";
 import type { Book } from "@prisma/client";
 import { EBOOK_IS_FREE, EBOOK_PRICE } from "@/lib/pricing";
 import { uploadThingKey } from "@/lib/uploads";
 
-type Edition = Pick<Book, "hasDigital" | "digitalFileUrl" | "publishedAt">;
+type Edition = Pick<
+  Book,
+  "hasDigital" | "digitalFileUrl" | "publishedAt" | "visibility"
+>;
 
 function managedFile(source: string | null) {
   if (!source || !uploadThingKey(source)) return null;
@@ -19,6 +24,7 @@ export function isEpubReady(book: Edition) {
   return (
     EBOOK_IS_FREE &&
     EBOOK_PRICE === 0 &&
+    book.visibility === "published" &&
     book.hasDigital &&
     book.publishedAt <= new Date() &&
     !!url &&
@@ -93,4 +99,26 @@ export async function ebookAttachment(
       "X-Content-Type-Options": "nosniff",
     },
   });
+}
+
+// Measure authorised EPUB responses, never email issuance, HEAD or legacy PDFs.
+// Collapse immediate transport retries without retaining account or order IDs.
+export async function recordEpubResponse(
+  bookId: string,
+  itemId: string,
+  response: Response,
+) {
+  if (response.headers.get("content-type") !== epubMime) return;
+  const bucket = Math.floor(Date.now() / 5000);
+  const id = createHash("sha256")
+    .update("epub:" + itemId + ":" + bucket)
+    .digest("hex");
+  try {
+    await prisma.bookEvent.createMany({
+      data: [{ id, bookId, kind: "download", provider: "epub" }],
+      skipDuplicates: true,
+    });
+  } catch {
+    console.error("EPUB response tracking failed");
+  }
 }

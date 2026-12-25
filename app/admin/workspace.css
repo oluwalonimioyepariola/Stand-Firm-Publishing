@@ -1,0 +1,329 @@
+.admin-workspace {
+  --rail: 231px;
+  --ink-950: #f6f7fa;
+  --ink-900: #f6f7fa;
+  --ink-850: white;
+  --ink-800: #f0f4fa;
+  --ink-750: #eef3f9;
+  --ink-700: #e0e8f2;
+  --ink-600: #becde1;
+  --fg: #132540;
+  --fg-muted: #495c75;
+  --fg-subtle: #596b84;
+  --line: #e1e5ec;
+  --line-strong: #c5cfdc;
+  --brass-300: #905410;
+  min-height: 100dvh;
+  padding-left: var(--rail);
+  font: 14px/1.5 var(--sans);
+  color: var(--fg);
+  background: #f6f7fa;
+}
+.admin-workspace :focus-visible {
+  outline: 3px solid #6498d8;
+  outline-offset: 2px;
+}
+.admin-workspace :is(button, select):not(:disabled) {
+  cursor: pointer;
+}
+.dash-side,
+.dash-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: var(--rail);
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  background: #061938;
+  max-height: none;
+}
+.dash-rail {
+  background: #061938;
+  display: flex;
+  flex-direction: column;
+  color: #dce6f4;
+  padding: 28px 16px 20px;
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.dash-rail svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke-width: 1.7;
+}
+.dash-logo {
+  margin: 0 auto 36px;
+  overflow: hidden;
+  flex: none;
+}
+.dash-caption {
+  color: #99afca;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 0 14px 13px;
+}
+.dash-rail nav {
+  display: grid;
+  gap: 6px;
+}
+.dash-rail :is(nav, footer) > a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 550;
+  padding: 13px 15px;
+  border-radius: 9px;
+  transition: background 0.18s;
+}
+.dash-rail :is(nav, footer) > a:is(:hover, [aria-current]) {
+  background: #193455;
+  color: white;
+}
+.dash-rail [aria-current] svg {
+  color: #ffd075;
+}
+.dash-rail footer {
+  margin-top: auto;
+  padding-top: 45px;
+}
+.dash-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #ffffff1c;
+  margin-top: 16px;
+  padding: 22px 5px 0;
+  color: white;
+  font-weight: 550;
+}
+.dash-person b {
+  background: #ffda98;
+  color: #152d50;
+  font-size: 13px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  flex: none;
+}
+.dash-person div {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dash-person small {
+  display: block;
+  color: #aebed4;
+  font-weight: 400;
+}
+.dash-person button,
+.dash-top button {
+  padding: 9px;
+  border-radius: 7px;
+}
+.dash-person button {
+  margin-left: auto;
+}
+.dash-person button:hover {
+  background: #193455;
+}
+.dash-top {
+  height: 65px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: clamp(15px, 3vw, 48px);
+  border-bottom: 1px solid var(--line);
+  background: white;
+  color: #60718b;
+  font-size: 13px;
+}
+.dash-top button {
+  margin-left: -8px;
+  color: #10294c;
+}
+.dash-top button:hover {
+  background: #edf2f8;
+}
+.dash-top a:last-child,
+.dash-top strong {
+  font-weight: 600;
+  color: #10294c;
+}
+.dash-content {
+  max-width: 1650px;
+  margin: auto;
+  min-width: 0;
+  padding: 32px clamp(15px, 3vw, 48px) 60px;
+}
+.dash-drawer {
+  width: 246px;
+  padding: 0;
+}
+.dash-drawer::backdrop,
+.cat-panel::backdrop {
+  background: #081e4266;
+}
+.dash-drawer > button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 8px;
+  color: white;
+}
+@media (max-width: 1180px) {
+  .admin-workspace {
+    --rail: 200px;
+  }
+  .dash-logo {
+    zoom: 0.85;
+  }
+}
+@media (min-width: 901px) {
+  .admin-workspace[data-compact="true"] {
+    --rail: 76px;
+  }
+  [data-compact="true"] .dash-rail {
+    padding-inline: 10px;
+  }
+  [data-compact="true"]
+    .dash-rail
+    :is(
+      .dash-caption,
+      nav span,
+      footer span,
+      .dash-person div,
+      .dash-person b
+    ) {
+    display: none;
+  }
+  [data-compact="true"] .dash-rail :is(nav, footer) > a {
+    justify-content: center;
+  }
+  [data-compact="true"] .dash-logo {
+    width: 72px;
+    zoom: 0.73;
+  }
+  [data-compact="true"] .dash-person button {
+    margin: auto;
+  }
+}
+@media (max-width: 900px) {
+  .admin-workspace {
+    --rail: 0px;
+  }
+  .dash-side {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .dash-top {
+    padding: 0 14px;
+    gap: 7px;
+    height: 54px;
+    font-size: 12px;
+  }
+  .dash-content {
+    padding: 22px 15px 60px;
+  }
+}
+.cat-launch,
+.cat-panel button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px;
+  font-size: 13px;
+  font-weight: 550;
+  border-radius: 8px;
+}
+.cat-launch:hover,
+.cat-panel button:hover {
+  background: #edf2f8;
+}
+.cat-panel {
+  width: min(94vw, 530px);
+  max-height: 84dvh;
+  overflow: auto;
+  margin: auto;
+  color: #132540;
+  background: white;
+  border: 0;
+  border-radius: 16px;
+  padding: 0;
+}
+.cat-panel > div {
+  padding: 22px;
+}
+.cat-panel :is(header, .cat-create, .cat-item > div) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.cat-panel h2 {
+  font: 550 27px var(--serif);
+}
+.cat-panel .cat-create {
+  margin: 18px 0;
+}
+.cat-panel :is(input, select) {
+  flex: 1;
+  min-width: 120px;
+  max-width: 100%;
+  background: white;
+  padding: 10px;
+  border: 1px solid #c5cfdc;
+  border-radius: 8px;
+}
+.cat-panel .cat-create button:first-of-type {
+  background: #10294c;
+  color: white;
+  padding: 11px 16px;
+}
+.cat-item {
+  padding: 9px 0;
+  border-top: 1px solid #e1e5ec;
+}
+.cat-item span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.cat-panel [role="alert"] {
+  color: #a32d27;
+}
+.cat-panel button:disabled {
+  opacity: 0.5;
+}
+/* Override the public theme's cream heading default, keeping cover art intact. */
+@layer base {
+  .admin-workspace :is(h1, h2, h3, h4) {
+    color: inherit;
+  }
+}
+.admin-workspace {
+  color-scheme: light;
+  --font-display: var(--serif);
+}
+.admin-workspace h1.display-3 {
+  font: 550 clamp(31px, 3vw, 39px)/1.1 var(--serif);
+  letter-spacing: -0.03em;
+  color: #132540;
+}
+.admin-workspace .cat-panel h2 {
+  color: #132540;
+}
+.admin-workspace .dash-content {
+  overflow-wrap: break-word;
+}
+.admin-workspace .dash-side {
+  inset: 0 auto 0 0;
+}

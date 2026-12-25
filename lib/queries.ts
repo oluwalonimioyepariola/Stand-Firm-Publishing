@@ -1,3 +1,4 @@
+import { MAX_HERO_BOOKS } from "./hero";
 import type { Book } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { PREVIEW_BOOKS, PREVIEW_ENABLED } from "@/lib/fixtures";
@@ -24,16 +25,20 @@ async function safe<T>(
   }
 }
 
+export function publishedBooks() {
+  return { visibility: "published", publishedAt: { lte: new Date() } };
+}
+
 export async function getFeaturedBooks(take = 8): Promise<Book[]> {
   return safe(
     () =>
       prisma.book.findMany({
-        where: { isFeatured: true, publishedAt: { lte: new Date() } },
+        where: { isFeatured: true, ...publishedBooks() },
         take,
-        orderBy: { publishedAt: "desc" },
+        orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
       }),
     [],
-    PREVIEW_BOOKS.slice(0, take),
+    PREVIEW_BOOKS.filter((b) => b.isFeatured).slice(0, take),
   );
 }
 
@@ -41,22 +46,20 @@ export async function getNewReleases(take = 4): Promise<Book[]> {
   return safe(
     () =>
       prisma.book.findMany({
-        where: { isNewRelease: true, publishedAt: { lte: new Date() } },
+        where: { isNewRelease: true, ...publishedBooks() },
         take,
-        orderBy: { publishedAt: "desc" },
+        orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
       }),
     [],
     PREVIEW_BOOKS.filter((b) => b.isNewRelease).slice(0, take),
   );
 }
 
-export async function getAllBooks({
-  includeScheduled = false,
-}: { includeScheduled?: boolean } = {}): Promise<Book[]> {
+export async function getAllBooks(): Promise<Book[]> {
   return safe(
     () =>
       prisma.book.findMany({
-        where: includeScheduled ? {} : { publishedAt: { lte: new Date() } },
+        where: publishedBooks(),
         orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
       }),
     [],
@@ -68,7 +71,7 @@ export async function getBookBySlug(slug: string): Promise<Book | null> {
   return safe(
     () =>
       prisma.book.findUnique({
-        where: { slug, publishedAt: { lte: new Date() } },
+        where: { slug, ...publishedBooks() },
       }),
     null,
     PREVIEW_BOOKS.find((b) => b.slug === slug) ?? null,
@@ -82,10 +85,10 @@ export async function getRelatedBooks(book: Book, take = 4): Promise<Book[]> {
         where: {
           id: { not: book.id },
           category: book.category,
-          publishedAt: { lte: new Date() },
+          ...publishedBooks(),
         },
         take,
-        orderBy: { publishedAt: "desc" },
+        orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
       }),
     [],
     PREVIEW_BOOKS.filter((b) => b.id !== book.id).slice(0, take),
@@ -102,16 +105,16 @@ export async function getHeroBooks(): Promise<Book[]> {
     () =>
       prisma.book.findMany({
         where: {
-          heroPosition: { not: null },
-          publishedAt: { lte: new Date() },
+          heroPosition: { gte: 1, lte: MAX_HERO_BOOKS },
+          ...publishedBooks(),
         },
         orderBy: { heroPosition: "asc" },
-        take: 3,
+        take: MAX_HERO_BOOKS,
       }),
     [],
     PREVIEW_BOOKS.filter((book) => book.heroPosition != null)
       .sort((a, b) => (a.heroPosition ?? 0) - (b.heroPosition ?? 0))
-      .slice(0, 3),
+      .slice(0, MAX_HERO_BOOKS),
   );
 }
 
@@ -121,7 +124,7 @@ export async function getBookSlugs(): Promise<
   return safe(
     () =>
       prisma.book.findMany({
-        where: { publishedAt: { lte: new Date() } },
+        where: publishedBooks(),
         select: { slug: true, updatedAt: true },
       }),
     [],

@@ -4,10 +4,8 @@ import { BookCover } from "@/components/books/BookCover";
 import { formatPrice } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
-type CardBook = Pick<
-  Book,
-  "title" | "slug" | "author" | "coverImage" | "category" | "price" | "hasDigital" | "isNewRelease"
->;
+import { publicBook } from "@/lib/public-book";
+import { ebookPriceLabel } from "@/lib/pricing";
 
 export function BookCard({
   book,
@@ -15,11 +13,12 @@ export function BookCard({
   className,
   sizes,
 }: {
-  book: CardBook;
+  book: Book;
   priority?: boolean;
   className?: string;
   sizes?: string;
 }) {
+  const { paperback, epubReady } = publicBook(book);
   return (
     <Link
       href={`/books/${book.slug}`}
@@ -40,19 +39,20 @@ export function BookCard({
       <div className="mt-4 flex flex-col">
         <p className="eyebrow-muted">
           {book.isNewRelease && <span className="text-brass-400">New</span>}
-          {book.isNewRelease && <span className="mx-1.5 text-fg-subtle">·</span>}
+          {book.isNewRelease && (
+            <span className="mx-1.5 text-fg-subtle">·</span>
+          )}
           {book.category}
         </p>
         <h3 className="mt-1.5 line-clamp-2 min-h-[2.75em] font-serif text-[1.0625rem] leading-snug font-medium text-[#f4f5f8] transition-colors duration-200 group-hover:text-brass-200">
           {book.title}
         </h3>
         <p className="mt-1.5 flex items-baseline gap-2 text-sm text-fg-muted">
-          <span className="tnum">{formatPrice(book.price)}</span>
-          {book.hasDigital && (
-            <>
-              <span className="text-fg-subtle">·</span>
-              <span className="text-fg-subtle">Free ebook</span>
-            </>
+          {paperback !== null && (
+            <span className="tnum">{formatPrice(paperback)}</span>
+          )}
+          {epubReady && (
+            <span className="text-fg-subtle">{ebookPriceLabel()} ebook</span>
           )}
         </p>
       </div>

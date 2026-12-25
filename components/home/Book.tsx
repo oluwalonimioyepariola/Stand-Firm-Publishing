@@ -1,3 +1,4 @@
+import { linkFields } from "@/lib/printlink";
 import { ebookPriceLabel } from "@/lib/pricing";
 import { BookCover } from "@/components/books/BookCover";
 import { formatPrice } from "@/lib/utils";
@@ -7,6 +8,14 @@ export type Title = Omit<Book, "digitalFileUrl"> & {
   epubReady: boolean;
   paperback: number | null;
 };
+
+export function hasOptions(book: Title) {
+  return (
+    book.epubReady ||
+    book.paperback !== null ||
+    linkFields.some(({ key }) => !!book[key])
+  );
+}
 
 export function Cover({
   book,
@@ -40,6 +49,7 @@ export function Details({
   return (
     <div>
       <h3>{title}</h3>
+      {book.subtitle && <p>{book.subtitle}</p>}
       {author && <p className="author">by {author}</p>}
       <p className="copy">{description}</p>
       {(paperback !== null || hasDigital) && (
@@ -58,9 +68,11 @@ export function Details({
           )}
         </dl>
       )}
-      <button className="cta" onClick={(e) => onGrab(e.currentTarget)}>
-        Grab Yours
-      </button>
+      {hasOptions(book) && (
+        <button className="cta" onClick={(e) => onGrab(e.currentTarget)}>
+          Grab Yours
+        </button>
+      )}
     </div>
   );
 }

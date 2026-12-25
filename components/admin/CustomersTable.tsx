@@ -1,218 +1,171 @@
-"use client";
-
-import { useMemo, useState } from "react";
-import Link from "next/link";
-import { Search } from "lucide-react";
-
-import { formatCount, mediumDate, type AdminCustomerRow } from "@/components/admin/metrics";
-import { SortableHead, type SortDirection } from "@/components/admin/SortableHead";
-import { EmptyState } from "@/components/books/EmptyState";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { sale } from "./recordScope";
+import { prisma } from "@/lib/prisma";
+import { isAdminEmail } from "@/lib/admin";
 import { formatPrice } from "@/lib/utils";
+import {
+  Records,
+  Results,
+  Summary,
+  Customer,
+  Sort,
+  pagination,
+  type Filters,
+} from "./Records";
+import { recordDate } from "./recordDates";
 
-type SortKey = "name" | "orders" | "revenue" | "lastOrder" | "joined";
-
-const time = (value: string | null) => (value ? new Date(value).getTime() : 0);
-
-/**
- * Every account, with what it has spent. Read-only by design: there is nothing
- * here that deletes, suspends or edits a customer.
- */
-export function CustomersTable({ customers }: { customers: AdminCustomerRow[] }) {
-  const [query, setQuery] = useState("");
-  const [sortKey, setSortKey] = useState<SortKey>("revenue");
-  const [direction, setDirection] = useState<SortDirection>("descending");
-
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const rows = customers.filter((customer) => {
-      if (!needle) return true;
-      return (
-        customer.email.toLowerCase().includes(needle) ||
-        (customer.name ?? "").toLowerCase().includes(needle)
-      );
-    });
-
-    const sign = direction === "ascending" ? 1 : -1;
-    return [...rows].sort((a, b) => {
-      if (sortKey === "name")
-        return sign * (a.name ?? a.email).localeCompare(b.name ?? b.email);
-      if (sortKey === "orders") return sign * (a.orders - b.orders || a.revenue - b.revenue);
-      if (sortKey === "lastOrder") return sign * (time(a.lastOrderAt) - time(b.lastOrderAt));
-      if (sortKey === "joined") return sign * (time(a.createdAt) - time(b.createdAt));
-      return sign * (a.revenue - b.revenue || a.orders - b.orders);
-    });
-  }, [customers, query, sortKey, direction]);
-
-  function sortBy(next: SortKey) {
-    if (next === sortKey) {
-      setDirection((previous) => (previous === "ascending" ? "descending" : "ascending"));
-      return;
-    }
-    setSortKey(next);
-    setDirection(next === "name" ? "ascending" : "descending");
-  }
-
-  const sortState = (candidate: SortKey): SortDirection | "none" =>
-    sortKey === candidate ? direction : "none";
-
-  if (customers.length === 0) {
+export async function CustomersTable({ f }: { f: Filters }) {
+  const { needle } = f;
+  const activity = {
+    createdAt: f.range.dates,
+    ...sale,
+  };
+  const accounts = f.range.invalid
+    ? []
+    : await prisma.user.findMany({
+        where: {
+          ...(f.range.from ? { orders: { some: activity } } : {}),
+          ...(f.q
+            ? {
+                OR: [
+                  { id: needle },
+                  { email: needle },
+                  { name: needle },
+                  { phone: needle },
+                ],
+              }
+            : {}),
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          createdAt: true,
+          orders: {
+            where: activity,
+            orderBy: { createdAt: "asc" },
+            select: {
+              totalAmount: true,
+              createdAt: true,
+              payment: { select: { status: true, amount: true } },
+            },
+          },
+        },
+      });
+  const rows = accounts.map(({ orders, ...user }) => ({
+    ...user,
+    orders: orders.length,
+    first: orders[0]?.createdAt,
+    last: orders.at(-1)?.createdAt,
+    value: orders.reduce((sum, o) => sum + o.totalAmount, 0),
+    revenue: orders.reduce(
+      (sum, o) => sum + (o.payment?.status === "PAID" ? o.payment.amount : 0),
+      0,
+    ),
+  }));
+  const buyers = rows.filter((r) => r.orders > 0);
+  const repeat = rows.filter((r) => r.orders > 1);
+  const revenue = rows.reduce((sum, r) => sum + r.revenue, 0);
+  const filtered =
+    f.status === "REPEAT"
+      ? repeat
+      : f.status === "BUYERS"
+        ? buyers
+        : f.status === "NONE" && !f.range.from
+          ? rows.filter((r) => !r.orders)
+          : rows;
+  const { skip, take } = pagination(f, filtered.length);
+  const sorted = filtered.sort((a, b) => {
+    const delta =
+      f.sort === "name"
+        ? (a.name || a.email).localeCompare(b.name || b.email)
+        : f.sort === "orders"
+          ? a.orders - b.orders
+          : f.sort === "joined"
+            ? +a.createdAt - +b.createdAt
+            : f.sort === "last"
+              ? (a.last?.getTime() || 0) - (b.last?.getTime() || 0)
+              : a.revenue - b.revenue;
     return (
-      <EmptyState
-        title="No customers yet"
-        description="Accounts are created the first time somebody signs in with Google, and appear here immediately."
-        action={
-          <Button variant="outline" asChild>
-            <Link href="/books">View the storefront catalogue</Link>
-          </Button>
-        }
-      />
+      (f.direction === "asc" ? 1 : -1) * (delta || a.id.localeCompare(b.id))
     );
-  }
-
+  });
   return (
-    <div className="flex flex-col gap-5">
-      <div className="max-w-sm">
-        <Field>
-          <Label htmlFor="customer-search">Search</Label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"
-              aria-hidden="true"
-            />
-            <Input
-              id="customer-search"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Name or email"
-              className="pl-10"
-            />
-          </div>
-        </Field>
-      </div>
-
-      <p aria-live="polite" className="tnum text-[0.8125rem] text-fg-subtle">
-        {formatCount(filtered.length)} of {formatCount(customers.length)}{" "}
-        {customers.length === 1 ? "customer" : "customers"}
-      </p>
-
-      {filtered.length === 0 ? (
-        <EmptyState
-          title="Nobody matches that search"
-          description="Try part of an email address, or clear the search."
-          action={
-            <Button variant="outline" onClick={() => setQuery("")}>
-              Clear search
-            </Button>
-          }
-        />
-      ) : (
-        <div className="rounded-lg border border-line bg-ink-850">
-          <Table>
-            <TableCaption className="px-4 pb-4 text-left">
-              Every account that has signed in, with its order count and lifetime value.
-              Cancelled orders are excluded from both. Select a column heading to reorder.
-            </TableCaption>
-
-            <TableHeader>
-              <TableRow>
-                <SortableHead
-                  label="Customer"
-                  state={sortState("name")}
-                  onSort={() => sortBy("name")}
-                />
-                <SortableHead
-                  label="Orders"
-                  align="right"
-                  state={sortState("orders")}
-                  onSort={() => sortBy("orders")}
-                />
-                <SortableHead
-                  label="Lifetime value"
-                  align="right"
-                  state={sortState("revenue")}
-                  onSort={() => sortBy("revenue")}
-                />
-                <TableHead scope="col" className="hidden text-right lg:table-cell">
-                  Settled
-                </TableHead>
-                <TableHead scope="col" className="hidden sm:table-cell">
-                  First order
-                </TableHead>
-                <SortableHead
-                  label="Last order"
-                  className="hidden sm:table-cell"
-                  state={sortState("lastOrder")}
-                  onSort={() => sortBy("lastOrder")}
-                />
-                <SortableHead
-                  label="Joined"
-                  className="hidden xl:table-cell"
-                  state={sortState("joined")}
-                  onSort={() => sortBy("joined")}
-                />
-              </TableRow>
-            </TableHeader>
-
-            <TableBody>
-              {filtered.map((customer) => (
-                <TableRow key={customer.id}>
-                  <TableCell>
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="block max-w-[12rem] truncate text-fg">
-                        {customer.name ?? "Unnamed"}
-                      </span>
-                      {customer.isAdmin && <Badge>Admin</Badge>}
-                      {customer.orders > 1 && <Badge variant="quiet">Repeat</Badge>}
-                    </span>
-                    <span className="block max-w-[14rem] truncate text-[0.75rem] text-fg-subtle">
-                      {customer.email}
-                    </span>
-                  </TableCell>
-
-                  <TableCell className="tnum text-right text-fg">
-                    {formatCount(customer.orders)}
-                  </TableCell>
-
-                  <TableCell className="tnum text-right font-medium text-fg">
-                    {formatPrice(customer.revenue)}
-                  </TableCell>
-
-                  <TableCell className="tnum hidden text-right lg:table-cell">
-                    {formatPrice(customer.paidRevenue)}
-                  </TableCell>
-
-                  <TableCell className="tnum hidden whitespace-nowrap text-fg-subtle sm:table-cell">
-                    {customer.firstOrderAt ? mediumDate(customer.firstOrderAt) : "—"}
-                  </TableCell>
-
-                  <TableCell className="tnum hidden whitespace-nowrap text-fg-subtle sm:table-cell">
-                    {customer.lastOrderAt ? mediumDate(customer.lastOrderAt) : "—"}
-                  </TableCell>
-
-                  <TableCell className="tnum hidden whitespace-nowrap text-fg-subtle xl:table-cell">
-                    {mediumDate(customer.createdAt)}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </div>
+    <Records
+      f={f}
+      title="Customers"
+      description={
+        f.range.from
+          ? "Customers with paid or free orders in this period. Cancelled orders are excluded."
+          : "All accounts. Totals include paid and free orders, excluding cancellations."
+      }
+      placeholder="Name, email or phone"
+      controls={
+        <>
+          <select
+            name="status"
+            aria-label="Customer activity"
+            defaultValue={f.status}
+          >
+            <option value="">All customers</option>
+            <option value="BUYERS">Has ordered</option>
+            <option value="REPEAT">Repeat customers</option>
+            {!f.range.from && <option value="NONE">No orders</option>}
+          </select>
+          <input type="hidden" name="sort" value={f.sort} />
+          <input type="hidden" name="dir" value={f.direction} />
+        </>
+      }
+    >
+      <Summary
+        items={[
+          [f.range.from ? "Active accounts" : "Accounts", rows.length],
+          ["Ordered", buyers.length],
+          ["Repeat customers", repeat.length],
+          [
+            "Average revenue",
+            formatPrice(buyers.length ? revenue / buyers.length : 0),
+            "Per ordering customer",
+          ],
+        ]}
+      />
+      <Results total={filtered.length} f={f}>
+        <table aria-label="Customers">
+          <thead>
+            <tr>
+              <Sort label="Customer" field="name" f={f} />
+              <Sort label="Orders" field="orders" f={f} />
+              <Sort label="Last order" field="last" f={f} />
+              <Sort label="Revenue" field="revenue" f={f} />
+              <th>Order value</th>
+              <th>First order</th>
+              <Sort label="Joined" field="joined" f={f} />
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.slice(skip, skip + take).map((c) => (
+              <tr key={c.id}>
+                <td>
+                  <Customer f={f} user={c} />
+                  <small>
+                    {[
+                      isAdminEmail(c.email) && "Admin",
+                      c.orders > 1 && "Repeat",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                </td>
+                <td>{c.orders}</td>
+                <td>{c.last ? recordDate(c.last) : "—"}</td>
+                <td>{formatPrice(c.revenue)}</td>
+                <td>{formatPrice(c.value)}</td>
+                <td>{c.first ? recordDate(c.first) : "—"}</td>
+                <td>{recordDate(c.createdAt)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Results>
+    </Records>
   );
 }

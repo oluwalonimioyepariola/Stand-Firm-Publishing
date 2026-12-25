@@ -69,6 +69,16 @@ model VerificationToken {
 }
 
 model Book {
+  subtitle String?
+  language String?
+  releaseBackground String?
+  extraImages String[] @default([])
+  mixamPrintLink String?
+  mixamHardbackLink String?
+  amazonLink String?
+  appleBooksLink String?
+  googleBooksLink String?
+  visibility String @default("published")
   id              String   @id @default(cuid())
   title           String
   slug            String   @unique
@@ -177,4 +187,29 @@ model Payment {
   order Order @relation(fields: [orderId], references: [id])
 
   @@map("payments")
+}
+
+model Category {
+  id String @id @default(cuid())
+  name String @unique
+  aliases String[] @default([])
+  @@map("categories")
+}
+
+model BookEvent {
+  id String @id @default(cuid())
+  bookId String
+  kind String
+  provider String
+  createdAt DateTime @default(now())
+  @@index([bookId, createdAt])
+  @@map("book_events")
+}
+
+model CatalogueUndo {
+  id String @id @default(cuid())
+  actor String
+  changes Json
+  expiresAt DateTime
+  @@map("catalogue_undo")
 }

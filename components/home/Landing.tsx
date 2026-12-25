@@ -2,7 +2,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ChevronsDown } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { ReleaseBackground } from "./ReleaseBackground";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Cover, Details, type Title } from "./Book";
 import { useReader } from "./useReader";
 import { LibraryShelf } from "@/components/books/LibraryShelf";
@@ -15,24 +16,36 @@ export function Landing({ books }: { books: Title[] }) {
   const [index, setIndex] = useState(0);
   const hero = books
     .filter((b) => b.heroPosition !== null)
-    .sort((a, b) => Number(a.heroPosition) - Number(b.heroPosition))
-    .slice(0, 3);
+    .sort((a, b) => Number(a.heroPosition) - Number(b.heroPosition));
   const releases = books.filter((b) => b.isNewRelease);
   const configured = hero.find((b) => b.heroPosition === 1);
   const ordered = configured?.isNewRelease
     ? [configured, ...releases.filter((b) => b !== configured)]
     : releases;
   const current = ordered.length ? ordered[index % ordered.length] : undefined;
+  const nextImage =
+    ordered.length > 1
+      ? ordered[(index + 1) % ordered.length].releaseBackground
+      : null;
+  const previousImage =
+    ordered.length > 1
+      ? ordered[(index + ordered.length - 1) % ordered.length].releaseBackground
+      : null;
+  useEffect(() => {
+    for (const src of new Set([nextImage, previousImage])) {
+      if (src) new window.Image().src = src;
+    }
+  }, [nextImage, previousImage]);
   const [atWelcome, setAtWelcome] = useState(true);
   // A configured older title can occupy the welcome slot without being
   // advertised as a new release. Swap jackets while the sides are clear.
   const welcomeLead = configured ?? hero[0];
   const centre = !welcomeLead
     ? undefined
-    : atWelcome && index === 0
+    : atWelcome
       ? welcomeLead
       : (current ?? welcomeLead);
-  const sides = hero.filter((b) => b !== centre).slice(0, 2);
+  const sides = hero.filter((b) => b !== welcomeLead);
   const change = (delta: number) =>
     setIndex((i) => (i + delta + ordered.length) % ordered.length);
   useLayoutEffect(() => connectMotion(root.current!, setAtWelcome), [current]);
@@ -87,6 +100,7 @@ export function Landing({ books }: { books: Title[] }) {
           </div>
         </section>
         <section id="new">
+          <ReleaseBackground src={current?.releaseBackground ?? null} />
           <div className="release-heading">
             <h2>New Releases</h2>
             {current && (

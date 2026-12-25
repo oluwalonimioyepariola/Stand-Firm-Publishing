@@ -1,11 +1,12 @@
 "use client";
 import { useMemo } from "react";
-import type { Title } from "./Book";
+import { hasOptions, type Title } from "./Book";
 import { useReader } from "./useReader";
 
 export function ProductReader({ book }: { book: Title }) {
   const books = useMemo(() => [book], [book]);
   const { card, open } = useReader(books);
+  if (!hasOptions(book)) return <p>Currently unavailable</p>;
   return (
     <>
       <button

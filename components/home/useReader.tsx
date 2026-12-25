@@ -30,7 +30,11 @@ export function useReader(books: Title[]) {
         source:
           source ??
           document.querySelector<HTMLButtonElement>("[data-product-grab]"),
-        step: step === "ebook" || step === "paperback" ? step : "formats",
+        step:
+          (step === "ebook" && book.epubReady) ||
+          (step === "paperback" && book.paperback !== null)
+            ? step
+            : "formats",
       });
     });
     return () => cancelAnimationFrame(frame);

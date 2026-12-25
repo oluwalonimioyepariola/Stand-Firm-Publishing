@@ -25,18 +25,38 @@ import { cn } from "@/lib/utils";
  * Admin actions for one order. Both actions go to the existing
  * `/api/admin/orders/[id]` route, which is what emails the customer.
  */
-export function OrderControls({ order }: { order: AdminOrderDetail }) {
+export function OrderControls({
+  order,
+}: {
+  order: Pick<
+    AdminOrderDetail,
+    | "id"
+    | "status"
+    | "format"
+    | "updatedAt"
+    | "trackingNumber"
+    | "adminComment"
+    | "customerEmail"
+    | "digitalSentAt"
+  > & {
+    paid: boolean;
+    items: { bookId: string; title: string; format: string; ready: boolean }[];
+  };
+}) {
   const router = useRouter();
   const { toast } = useToast();
 
   const [status, setStatus] = useState<OrderStatus>(order.status);
-  const [trackingNumber, setTrackingNumber] = useState(order.trackingNumber ?? "");
+  const [trackingNumber, setTrackingNumber] = useState(
+    order.trackingNumber ?? "",
+  );
   const [adminComment, setAdminComment] = useState(order.adminComment ?? "");
+  const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
 
   const missingBooks = order.items
-    .filter((item) => item.format === "DIGITAL" && !item.digitalFileUrl?.trim())
+    .filter((item) => item.format === "DIGITAL" && !item.ready)
     .map((item) => ({ id: item.bookId, title: item.title }));
   const missingLinks = missingBooks.map((book) => book.title);
 
@@ -50,20 +70,31 @@ export function OrderControls({ order }: { order: AdminOrderDetail }) {
     const response = await fetch(`/api/admin/orders/${order.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, updatedAt: order.updatedAt }),
     });
 
+    const data = await response.json().catch(() => null);
+    if (response.redirected || response.status === 403 || !data)
+      throw new Error("Check your session and reload before retrying.");
     if (!response.ok) {
-      const data: { error?: string } = await response.json().catch(() => ({}));
       if (data.error) throw new Error(data.error);
       return false;
     }
 
+    if (data.warning) throw new Error(data.warning);
     return true;
   }
 
   async function handleSave(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving || sending || !dirty) return;
+    if (
+      status === "CANCELLED" &&
+      order.status !== status &&
+      !window.confirm("Cancel this order? This does not issue a refund.")
+    )
+      return;
+    setMessage("");
     setSaving(true);
     try {
       const ok = await patch({
@@ -73,18 +104,28 @@ export function OrderControls({ order }: { order: AdminOrderDetail }) {
       });
       if (!ok) throw new Error("The order could not be updated.");
       toast(
-        notifies ? "Order updated and the customer was emailed." : "Order updated.",
+        notifies
+          ? "Order updated and the customer was emailed."
+          : "Order updated.",
         "success",
       );
       router.refresh();
     } catch (error) {
-      toast(error instanceof Error ? error.message : "The order could not be updated.", "error");
+      setMessage(error instanceof Error ? error.message : "Please retry.");
+      toast(
+        error instanceof Error
+          ? error.message
+          : "The order could not be updated.",
+        "error",
+      );
     } finally {
       setSaving(false);
     }
   }
 
   async function handleSendDownloads() {
+    if (saving || sending || dirty) return;
+    setMessage("");
     setSending(true);
     try {
       const ok = await patch({ sendDigital: true });
@@ -92,8 +133,11 @@ export function OrderControls({ order }: { order: AdminOrderDetail }) {
       toast("Download links emailed. Order marked delivered.", "success");
       router.refresh();
     } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Please retry.");
       toast(
-        error instanceof Error ? error.message : "The download links could not be sent.",
+        error instanceof Error
+          ? error.message
+          : "The download links could not be sent.",
         "error",
       );
     } finally {
@@ -103,13 +147,25 @@ export function OrderControls({ order }: { order: AdminOrderDetail }) {
 
   return (
     <form onSubmit={handleSave} className="flex flex-col gap-5">
+      {message && (
+        <div role="alert">
+          {message}{" "}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => router.refresh()}
+          >
+            Reload order
+          </button>
+        </div>
+      )}
       <Field>
         <Label htmlFor="order-status-control">Status</Label>
         <Select
           id="order-status-control"
           value={status}
           onChange={(event) => setStatus(event.target.value as OrderStatus)}
-          disabled={saving}
+          disabled={saving || sending}
         >
           {ORDER_STATUSES.map((option) => (
             <option key={option} value={option}>
@@ -132,7 +188,7 @@ export function OrderControls({ order }: { order: AdminOrderDetail }) {
             value={trackingNumber}
             onChange={(event) => setTrackingNumber(event.target.value)}
             placeholder="RM123456789GB"
-            disabled={saving}
+            disabled={saving || sending}
           />
           <FieldHint>Royal Mail, DPD or Evri reference.</FieldHint>
         </Field>
@@ -145,9 +201,11 @@ export function OrderControls({ order }: { order: AdminOrderDetail }) {
           value={adminComment}
           onChange={(event) => setAdminComment(event.target.value)}
           placeholder="Your order goes out on Tuesday by Royal Mail."
-          disabled={saving}
+          disabled={saving || sending}
         />
-        <FieldHint>Shown on the customer&apos;s order page and included in the email.</FieldHint>
+        <FieldHint>
+          Shown on the customer&apos;s order page and included in the email.
+        </FieldHint>
       </Field>
 
       <div className="border-t border-line pt-5">
@@ -161,37 +219,51 @@ export function OrderControls({ order }: { order: AdminOrderDetail }) {
           <Mail className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           {notifies ? (
             <span>
-              Saving emails <span className="text-fg">{order.customerEmail}</span> a{" "}
-              {ORDER_STATUS_LABEL[status].toLowerCase()} notice, including the message above.
+              Saving emails{" "}
+              <span className="text-fg">{order.customerEmail}</span> a{" "}
+              {ORDER_STATUS_LABEL[status].toLowerCase()} notice, including the
+              message above.
             </span>
           ) : (
             <span>
-              No email is sent for {ORDER_STATUS_LABEL[status].toLowerCase()} orders — the change
-              is saved quietly.
+              No email is sent for {ORDER_STATUS_LABEL[status].toLowerCase()}{" "}
+              orders — the change is saved quietly.
             </span>
           )}
         </p>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={saving || !dirty}>
-            {saving && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-            {saving ? "Saving…" : notifies ? "Save and Notify Customer" : "Save Order"}
+          <Button type="submit" disabled={saving || sending || !dirty}>
+            {saving && (
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            )}
+            {saving
+              ? "Saving…"
+              : notifies
+                ? "Save and Notify Customer"
+                : "Save Order"}
           </Button>
 
           {!dirty && !saving && (
-            <span className="text-[0.8125rem] text-fg-subtle">No unsaved changes.</span>
+            <span className="text-[0.8125rem] text-fg-subtle">
+              No unsaved changes.
+            </span>
           )}
         </div>
       </div>
 
       {order.format === "DIGITAL" && (
         <div className="border-t border-line pt-5">
-          <p className="text-[0.8125rem] font-medium text-fg">Digital delivery</p>
+          <p className="text-[0.8125rem] font-medium text-fg">
+            Digital delivery
+          </p>
 
           {order.digitalSentAt ? (
             <p className="mt-1.5 text-[0.8125rem] text-fg-muted">
               Download links emailed {mediumDate(order.digitalSentAt)}.
             </p>
+          ) : !order.paid || order.status === "CANCELLED" ? (
+            <p>Delivery requires an active order with confirmed payment.</p>
           ) : missingLinks.length > 0 ? (
             <>
               <p className="mt-1.5 text-[0.8125rem] text-warn">
@@ -199,12 +271,18 @@ export function OrderControls({ order }: { order: AdminOrderDetail }) {
                 {missingLinks.map((title) => title).join(", ")}.
               </p>
               <p className="mt-1.5 text-[0.8125rem] text-fg-subtle">
-                Add the file on the book record, then send from here. Nothing has been
-                emailed to the customer.
+                Add the file on the book record, then send from here. Nothing
+                has been emailed to the customer.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {missingBooks.map((book) => (
-                  <Button key={book.id} type="button" variant="outline" size="sm" asChild>
+                  <Button
+                    key={book.id}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    asChild
+                  >
                     <Link href={`/admin/books/${book.id}/edit`}>
                       <Upload className="size-3.5" aria-hidden="true" />
                       Add link to {book.title}
@@ -216,19 +294,22 @@ export function OrderControls({ order }: { order: AdminOrderDetail }) {
           ) : (
             <>
               <p className="mt-1.5 text-[0.8125rem] text-fg-muted">
-                Every title has a download link. Sending emails the customer and marks the
-                order delivered.
+                Every title has a download link. Sending emails the customer and
+                marks the order delivered.
               </p>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 className="mt-3"
-                disabled={sending}
+                disabled={sending || saving || dirty}
                 onClick={() => void handleSendDownloads()}
               >
                 {sending ? (
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="size-3.5 animate-spin"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <Send className="size-3.5" aria-hidden="true" />
                 )}
@@ -238,7 +319,6 @@ export function OrderControls({ order }: { order: AdminOrderDetail }) {
           )}
         </div>
       )}
-
     </form>
   );
 }
